@@ -700,6 +700,27 @@ body
   vertical-align: middle;
 }
 
+/* Fehlgeschlagene Datei in der Playliste */
+.file-error {
+  display: block;
+  margin-top: var(--ds-space-1);
+  color: var(--ds-text-2);
+  font-size: var(--ds-text-xs);
+  line-height: 1.4;
+}
+
+.file-error-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-right: var(--ds-space-1);
+  padding: 0 calc(var(--ds-space-2) - 1px);
+  border: var(--ds-border-width) solid var(--ds-danger);
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-danger);
+  font-weight: var(--ds-weight-semibold);
+}
+
 /* Ergebnisse */
 .converted-hint {
   margin: 0 0 var(--ds-space-3);

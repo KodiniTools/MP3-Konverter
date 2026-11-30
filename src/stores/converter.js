@@ -7,6 +7,31 @@ function t(key, params) {
   return i18n.global.t(key, params)
 }
 
+/** Höchstgröße pro Datei, die die App annimmt (Texte nennen denselben Wert). */
+export const MAX_FILE_MB = 100
+const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024
+
+/** Erkennung von Audiodateien (Typ oder Endung) – gleiche Regel für Auswahl, Drop und Einfügen. */
+export function isAudioFile(file) {
+  return (file.type || '').startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|wma)$/i.test(file.name || '')
+}
+
+/** Fehlercodes des Servers, für die es einen eigenen Text gibt (converter.errors.*). */
+const KNOWN_ERRORS = new Set(['decode_failed', 'ffmpeg_timeout', 'file_too_large', 'network'])
+
+/** Fehler mit Code (Server-Code oder 'network'/'generic'), Text entsteht erst in der Oberfläche. */
+function conversionFailure(code) {
+  const err = new Error(code)
+  err.code = KNOWN_ERRORS.has(code) ? code : 'generic'
+  return err
+}
+
+/** Nutzerfreundliche Meldung zu einem Fehlercode. */
+export function errorMessage(code, name) {
+  if (code === 'file_too_large') return t('converter.status.tooLarge', { name, max: MAX_FILE_MB })
+  return t(`converter.errors.${KNOWN_ERRORS.has(code) ? code : 'generic'}`, { name })
+}
+
 export const useConverterStore = defineStore('converter', () => {
   // State
   const files = ref([])
@@ -26,6 +51,10 @@ export const useConverterStore = defineStore('converter', () => {
   const filesCompleted = ref(0)
   // True, sobald der Nutzer auf Abbrechen geklickt hat (bis der Lauf endet)
   const isCancelling = ref(false)
+
+  // Fehlgeschlagene Dateien des letzten Laufs: File -> Fehlercode.
+  // Schlüssel ist das File-Objekt, damit Entfernen/Umsortieren die Zuordnung nicht verschiebt.
+  const fileErrors = ref(new Map())
 
   // Konvertierte Ergebnisse, die der Nutzer per Speichern-Dialog sichern kann.
   // Aufbau je Eintrag: { name, blob, size, serverFile, deleteToken }
@@ -106,30 +135,46 @@ export const useConverterStore = defineStore('converter', () => {
   const outputFormat = computed(() => {
     const formatMap = {
       'libmp3lame': { format: 'MP3', codec: 'LAME MP3', ext: 'mp3' },
-      'aac': { format: 'AAC', codec: 'AAC', ext: 'aac' }
+      // AAC im MP4-Container (.m4a): trägt Titel/Künstler, anders als rohes .aac
+      'aac': { format: 'AAC', codec: 'AAC', ext: 'm4a' }
     }
     return formatMap[settings.value.codec] || formatMap['libmp3lame']
   })
 
   // Actions
   function addFiles(newFiles) {
-    const audioFiles = newFiles.filter(file => 
-      file.type.startsWith('audio/') || 
-      /\.(mp3|wav|ogg|m4a|flac|aac|wma)$/i.test(file.name)
-    )
+    const audioFiles = newFiles.filter(isAudioFile)
 
     if (audioFiles.length === 0) {
       updateStatus(t('converter.status.invalidFiles'), 'warning')
       return
     }
 
-    files.value = [...files.value, ...audioFiles]
-    updateStatus(t('converter.status.filesCount', { count: files.value.length }), 'info')
-    console.log(`✅ ${audioFiles.length} Audio-Dateien hinzugefügt`)
+    // Zu große Dateien gar nicht erst aufnehmen (der Upload würde am Ende scheitern)
+    const tooLarge = audioFiles.filter((file) => file.size > MAX_FILE_BYTES)
+    const accepted = audioFiles.filter((file) => file.size <= MAX_FILE_BYTES)
+
+    files.value = [...files.value, ...accepted]
+
+    if (tooLarge.length === 1) {
+      updateStatus(t('converter.status.tooLarge', { name: tooLarge[0].name, max: MAX_FILE_MB }), 'warning')
+    } else if (tooLarge.length > 1) {
+      updateStatus(t('converter.status.tooLargeMany', { count: tooLarge.length, max: MAX_FILE_MB }), 'warning')
+    } else {
+      updateStatus(t('converter.status.filesCount', { count: files.value.length }), 'info')
+    }
+  }
+
+  /** Fehlercode einer Datei aus dem letzten Lauf (oder undefined). */
+  function fileError(file) {
+    return fileErrors.value.get(file)
   }
 
   function removeFile(index) {
-    files.value.splice(index, 1)
+    const [removed] = files.value.splice(index, 1)
+    if (removed) fileErrors.value.delete(removed)
+    // Keine fehlgeschlagene Datei mehr in der Liste -> „Erneut versuchen“ hat nichts zu tun
+    if (fileErrors.value.size === 0) showRetry.value = false
 
     // Player-Zustand an die veränderte Liste anpassen
     if (currentTrackIndex.value !== null) {
@@ -195,11 +240,22 @@ export const useConverterStore = defineStore('converter', () => {
     isPlaying.value = value
   }
 
-  async function startConversion() {
+  /**
+   * Konvertiert die Playliste. Mit `onlyFailed` nur die Dateien, die im letzten Lauf
+   * fehlgeschlagen sind; fertige Ergebnisse bleiben dann erhalten.
+   * Eine fehlerhafte Datei stoppt den Lauf nicht: Sie wird markiert, die nächste folgt.
+   */
+  async function startConversion({ onlyFailed = false } = {}) {
     if (files.value.length === 0) {
       updateStatus(t('converter.status.noFilesToConvert'), 'warning')
       return
     }
+    if (isConverting.value) return
+
+    const queue = onlyFailed
+      ? files.value.filter((file) => fileErrors.value.has(file))
+      : [...files.value]
+    if (queue.length === 0) return
 
     isConverting.value = true
     isCancelling.value = false
@@ -207,43 +263,62 @@ export const useConverterStore = defineStore('converter', () => {
     filesCompleted.value = 0
     showProgress.value = true
     progress.value = 0
-    // Ergebnisse eines vorherigen Laufs verwerfen (inkl. Server-Cleanup).
-    // Bewusst ohne await: Die Liste ist sofort leer, das Löschen läuft
-    // im Hintergrund und darf den Start der Konvertierung nicht verzögern.
-    discardAllConvertedFiles()
+    if (onlyFailed) {
+      for (const file of queue) fileErrors.value.delete(file)
+    } else {
+      fileErrors.value = new Map()
+      // Ergebnisse eines vorherigen Laufs verwerfen (inkl. Server-Cleanup).
+      // Bewusst ohne await: Die Liste ist sofort leer, das Löschen läuft
+      // im Hintergrund und darf den Start der Konvertierung nicht verzögern.
+      discardAllConvertedFiles()
+    }
     // Frischen Abbruch-Controller für diesen Lauf
     abortController = new AbortController()
     const signal = abortController.signal
 
-    const totalFiles = files.value.length
+    const totalFiles = queue.length
+    const failed = []
 
     try {
       for (let i = 0; i < totalFiles; i++) {
         // Vor jeder Datei prüfen, ob abgebrochen wurde
         if (signal.aborted) break
 
-        const file = files.value[i]
-
-        // Update progress for current file
-        const baseProgress = (i / totalFiles) * 100
-        progress.value = Math.round(baseProgress)
-
+        const file = queue[i]
+        progress.value = Math.round((i / totalFiles) * 100)
         updateStatus(t('converter.status.convertingFileProgress', { fileName: file.name }), 'info')
 
         // Shimmer-Animation während Backend-Verarbeitung
         isProcessingFile.value = true
-        await convertFile(file, signal)
-        isProcessingFile.value = false
+        try {
+          await convertFile(file, signal)
+          filesCompleted.value++
+        } catch (error) {
+          if (signal.aborted || (error && error.name === 'AbortError')) throw error
+          console.error(`❌ Fehler bei ${file.name}:`, error)
+          fileErrors.value.set(file, error.code || 'generic')
+          failed.push(file)
+        } finally {
+          isProcessingFile.value = false
+        }
 
-        filesCompleted.value++
-
-        // Update progress after file completion
         progress.value = Math.round(((i + 1) / totalFiles) * 100)
       }
 
       if (signal.aborted) {
         // Sauberer Abbruch: hochgeladene Dateien bleiben erhalten
         handleCancelled()
+      } else if (failed.length > 0) {
+        progress.value = 100
+        const message = totalFiles === 1
+          ? errorMessage(fileErrors.value.get(failed[0]), failed[0].name)
+          : t('converter.status.convertedWithErrors', {
+            done: totalFiles - failed.length,
+            total: totalFiles,
+            failed: failed.length
+          })
+        updateStatus(message, 'error')
+        showRetry.value = true
       } else {
         updateStatus(
           t('converter.status.convertedSaveNow', { count: totalFiles }),
@@ -271,7 +346,7 @@ export const useConverterStore = defineStore('converter', () => {
         handleCancelled()
       } else {
         console.error('❌ Konvertierungsfehler:', error)
-        updateStatus(t('converter.status.conversionError', { message: error.message }), 'error')
+        updateStatus(t('converter.status.conversionError', { message: t('converter.status.unknownError') }), 'error')
         showRetry.value = true
       }
     } finally {
@@ -302,10 +377,13 @@ export const useConverterStore = defineStore('converter', () => {
     if (abortController) abortController.abort()
   }
 
+  /**
+   * Lädt eine Datei hoch, lässt sie umwandeln und holt das Ergebnis.
+   * Wirft bei Abbruch den AbortError, sonst einen Fehler mit `code`
+   * (Server-Code wie 'decode_failed', 'network' oder 'generic').
+   */
   async function convertFile(file, signal) {
     try {
-      console.log(`🎬 Konvertiere ${file.name} über Backend...`)
-
       // Speichere originalen Basisnamen für Download-Dateiname
       const originalBaseName = file.name.replace(/\.[^/.]+$/, '')
       const expectedFilename = `${originalBaseName}.${outputFormat.value.ext}`
@@ -327,13 +405,13 @@ export const useConverterStore = defineStore('converter', () => {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || `HTTP ${response.status}`)
+        throw conversionFailure(errorData.error || (response.status === 413 ? 'file_too_large' : 'generic'))
       }
 
-      const result = await response.json()
+      const result = await response.json().catch(() => ({}))
 
       if (!result.ok) {
-        throw new Error(result.error || 'Konvertierung fehlgeschlagen')
+        throw conversionFailure(result.error || 'generic')
       }
 
       // Verwende originalen Dateinamen mit neuer Erweiterung als Vorschlag
@@ -342,7 +420,6 @@ export const useConverterStore = defineStore('converter', () => {
 
       // Konvertierte Datei vom Backend holen und als Ergebnis ablegen.
       // Gespeichert wird erst später über den Speichern-Dialog des Nutzers.
-      console.log(`📥 Hole Ergebnis: ${downloadFilename}`)
       const blob = await fetchConvertedBlob(result.url, signal)
       convertedFiles.value.push({
         name: downloadFilename,
@@ -352,13 +429,12 @@ export const useConverterStore = defineStore('converter', () => {
         deleteToken: result.deleteToken || null
       })
 
-      console.log(`✅ ${downloadFilename} erfolgreich konvertiert`)
-
     } catch (error) {
       // Sauberen Abbruch unverändert durchreichen (kein Fehler-Status)
       if (error && error.name === 'AbortError') throw error
-      console.error(`❌ Fehler bei ${file.name}:`, error)
-      throw new Error(`Konvertierung von ${file.name} fehlgeschlagen: ${error.message}`)
+      if (error && error.code) throw error
+      // fetch wirft TypeError, wenn der Server nicht erreichbar ist
+      throw conversionFailure(error instanceof TypeError ? 'network' : 'generic')
     }
   }
 
@@ -368,7 +444,7 @@ export const useConverterStore = defineStore('converter', () => {
     const fullUrl = url.startsWith('/mp3konverter/') ? url : `/mp3konverter${url}`
 
     const response = await fetch(fullUrl, { signal })
-    if (!response.ok) throw new Error(`Abruf fehlgeschlagen: ${response.status}`)
+    if (!response.ok) throw conversionFailure('generic')
 
     return await response.blob()
   }
@@ -513,13 +589,20 @@ export const useConverterStore = defineStore('converter', () => {
     updateStatus(t('converter.status.readyForNext'), 'info')
   }
 
+  // Nur die fehlgeschlagenen Dateien erneut umwandeln; fertige Ergebnisse bleiben
   function retryConversion() {
     showRetry.value = false
-    startConversion()
+    startConversion({ onlyFailed: true })
   }
 
-  // Statusmeldung setzen. Jede Meldung wird nach max. 5 Sekunden automatisch
-  // ausgeblendet; eine neue Meldung setzt den Timer zurück.
+  // Vorhören nicht möglich (Format vom Browser nicht unterstützt)
+  function reportPreviewError(name) {
+    isPlaying.value = false
+    updateStatus(t('converter.status.previewUnsupported', { name }), 'warning')
+  }
+
+  // Statusmeldung setzen. Info- und Erfolgsmeldungen werden nach 5 Sekunden
+  // ausgeblendet; Fehler und Warnungen bleiben stehen, bis eine neue Meldung kommt.
   function updateStatus(message, type = 'info') {
     if (statusClearTimer) {
       clearTimeout(statusClearTimer)
@@ -528,7 +611,7 @@ export const useConverterStore = defineStore('converter', () => {
     statusMessage.value = message
     statusType.value = type
 
-    if (message) {
+    if (message && type !== 'error' && type !== 'warning') {
       statusClearTimer = setTimeout(() => {
         // Nur ausblenden, wenn die Meldung nicht zwischenzeitlich ersetzt wurde
         if (statusMessage.value === message) {
@@ -557,12 +640,15 @@ export const useConverterStore = defineStore('converter', () => {
     filesCompleted,
     isCancelling,
     convertedFiles,
+    fileErrors,
     currentTrackIndex,
     isPlaying,
     currentTrack,
 
     // Actions
     addFiles,
+    fileError,
+    reportPreviewError,
     removeFile,
     startConversion,
     cancelConversion,

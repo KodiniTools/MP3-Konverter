@@ -40,7 +40,10 @@ const faqs = [
   { key: 'q2' },
   { key: 'q3' },
   { key: 'q4' },
-  { key: 'q5' }
+  { key: 'q5' },
+  { key: 'q6' },
+  { key: 'q7' },
+  { key: 'q8' }
 ]
 
 function onToggle(index, event) {

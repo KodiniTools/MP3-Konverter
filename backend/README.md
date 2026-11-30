@@ -41,8 +41,18 @@ dieselbe Namensbildung (`<basis>-<nanoid6>.<ext>`), dasselbe Upload-Limit.
 Jede Ausgabe wird in einer Map registriert und bekommt ein Delete-Token, das nur
 mit der Convert-Antwort ausgeliefert wird. Ein Client kann damit ausschließlich
 seine eigenen Ergebnisse löschen. Ein TTL-Sweeper räumt nicht abgeholte
-Ergebnisse nach `CONVERT_TTL_MS` (Default 60 min) ab und fasst dabei
-ausschließlich selbst registrierte Dateien an.
+Ergebnisse nach `CONVERT_TTL_MS` (Default 60 min) ab. Zusätzlich löscht er beim
+Start und danach alle 5 Minuten Ergebnis-Dateien im `FILES_DIR`, die älter als
+`CONVERT_TTL_MS` sind und dem Namensmuster `<basis>-<nanoid6>.<ext>` folgen; so
+bleiben nach einem Neustart keine Ergebnisse dauerhaft liegen. Andere Dateien
+fasst er nicht an.
+
+Trennt der Client die Verbindung, bevor die Antwort gesendet ist (Abbrechen,
+Seite geschlossen), beendet der Server ffmpeg und verwirft die Ausgabe.
+
+Fehler gehen nur als Code an den Client (`decode_failed`, `ffmpeg_timeout`,
+`file_too_large` mit Status 413, `bad_*`, `server_error`); das ffmpeg-Protokoll
+steht nur im Server-Log.
 
 ## Konfiguration
 

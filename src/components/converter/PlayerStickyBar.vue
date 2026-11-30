@@ -14,6 +14,7 @@
         @timeupdate="onTimeUpdate"
         @loadedmetadata="onLoadedMetadata"
         @ended="onEnded"
+        @error="onError"
       ></audio>
 
       <div class="player-inner">
@@ -316,6 +317,14 @@ function onEnded() {
     converterStore.setPlaying(false)
     currentTime.value = 0
   }
+}
+
+// Format kann im Browser nicht abgespielt werden (z. B. WMA): Hinweis statt Stille
+function onError() {
+  const el = audioEl.value
+  // Ohne Quelle (Player geschlossen) ist ein error-Event kein Abspielfehler
+  if (!el || !el.getAttribute('src') || !currentTrack.value) return
+  converterStore.reportPreviewError(currentTrack.value.name)
 }
 
 function formatTime(seconds) {

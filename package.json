@@ -11,8 +11,6 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
   },
   "dependencies": {
-    "@ffmpeg/ffmpeg": "^0.12.10",
-    "@ffmpeg/util": "^0.12.1",
     "pinia": "^2.1.7",
     "vue": "^3.4.0",
     "vue-i18n": "^9.9.0",
