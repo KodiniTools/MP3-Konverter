@@ -58,10 +58,6 @@ export default defineConfig({
 
   // Wichtig für FFmpeg.wasm Support
   server: {
-    headers: {
-      'Cross-Origin-Embedder-Policy': 'require-corp',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-    },
     fs: {
       // Allow serving files from node_modules
       allow: ['..']
@@ -70,26 +66,13 @@ export default defineConfig({
 
   // Optimierungen für Production Build
   build: {
-    target: 'esnext',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'ffmpeg-core': ['@ffmpeg/ffmpeg', '@ffmpeg/util']
-        }
-      }
-    }
+    target: 'esnext'
   },
 
   // Optimistic dependency pre-bundling
   optimizeDeps: {
-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
     esbuildOptions: {
       target: 'esnext'
     }
-  },
-
-  // Worker-Support für FFmpeg
-  worker: {
-    format: 'es'
   }
 })

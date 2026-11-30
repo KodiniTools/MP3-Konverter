@@ -12,7 +12,19 @@ const assert = require('assert')
 const FILES_DIR = process.env.FILES_DIR
 const BASE = 'http://127.0.0.1:' + process.env.PORT
 
-require(process.env.SERVER_PATH || path.join(__dirname, '..', 'server.js'))
+// Kleine Upload-Grenze, damit der 413-Fall ohne riesige Testdatei prüfbar ist
+if (!process.env.MAX_UPLOAD_BYTES) process.env.MAX_UPLOAD_BYTES = String(1024 * 1024)
+
+const server = require(process.env.SERVER_PATH || path.join(__dirname, '..', 'server.js'))
+
+/** Schickt eine Datei an /api/convert. */
+function convert(buf, name, signal) {
+  const f = new FormData()
+  f.append('file', new Blob([buf]), name)
+  f.append('format', 'mp3')
+  f.append('bitrate', '192k')
+  return fetch(BASE + '/api/convert', { method: 'POST', body: f, signal })
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -124,6 +136,48 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     assert.ok(!body.includes('fremde-datei'), `${route} gibt keine Dateinamen preis`)
   }
   console.log('[11] entfernte Endpunkte ->', entfernt.length + 'x 404')
+
+  // 12) Unlesbare Datei -> 422 decode_failed, ohne ffmpeg-Protokoll in der Antwort
+  r = await convert(Buffer.from('KAPUTT und kein Audio'), 'kaputt.mp3')
+  assert.strictEqual(r.status, 422, 'unlesbare Datei -> 422')
+  let body = await r.text()
+  assert.deepStrictEqual(JSON.parse(body), { ok: false, error: 'decode_failed' }, 'nur der Code')
+  assert.ok(!/ffmpeg|\/tmp|Error opening/i.test(body), 'kein Protokoll, kein Pfad')
+  console.log('[12] unlesbare Datei -> 422 decode_failed, ohne Protokoll')
+
+  // 13) Zu große Datei -> JSON 413 file_too_large statt HTML-Fehlerseite
+  r = await convert(Buffer.alloc(Number(process.env.MAX_UPLOAD_BYTES) + 1024), 'gross.wav')
+  assert.strictEqual(r.status, 413, 'zu groß -> 413')
+  body = await r.text()
+  assert.deepStrictEqual(JSON.parse(body), { ok: false, error: 'file_too_large' }, 'JSON-Code')
+  console.log('[13] zu große Datei -> 413 file_too_large')
+
+  // 14) Verwaiste Ergebnisse (z. B. nach Neustart) werden nach Alter gelöscht,
+  // fremde Dateien und junge Ergebnisse bleiben
+  const alt = path.join(FILES_DIR, 'alt-ABCdef.mp3')
+  const jung = path.join(FILES_DIR, 'jung-ABCdef.mp3')
+  const fremdAlt = path.join(FILES_DIR, 'notiz.txt')
+  for (const f of [alt, jung, fremdAlt]) fs.writeFileSync(f, 'x')
+  const vorZweiStunden = new Date(Date.now() - 2 * 60 * 60 * 1000)
+  fs.utimesSync(alt, vorZweiStunden, vorZweiStunden)
+  fs.utimesSync(fremdAlt, vorZweiStunden, vorZweiStunden)
+  server.sweepConvertedOutputs()
+  assert.ok(!fs.existsSync(alt), 'altes Ergebnis geloescht')
+  assert.ok(fs.existsSync(jung), 'junges Ergebnis bleibt')
+  assert.ok(fs.existsSync(fremdAlt), 'fremde Datei bleibt')
+  console.log('[14] Sweeper: verwaistes altes Ergebnis geloescht, Rest bleibt')
+
+  // 15) Abbruch durch den Client: Ausgabe wird nicht aufbewahrt
+  const vorher = new Set(fs.readdirSync(FILES_DIR))
+  const ac = new AbortController()
+  const pending = convert(Buffer.from('LANGSAM-Audio'), 'langsam.mp3', ac.signal).catch(() => null)
+  await sleep(800)
+  ac.abort()
+  await pending
+  await sleep(6000)
+  const neu = fs.readdirSync(FILES_DIR).filter((f) => !vorher.has(f))
+  assert.deepStrictEqual(neu, [], 'keine Ausgabe nach Abbruch')
+  console.log('[15] Abbruch -> keine Ausgabe auf dem Server')
 
   console.log('\nAlle Backend-Checks bestanden.')
   process.exit(0)

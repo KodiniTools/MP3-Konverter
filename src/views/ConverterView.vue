@@ -65,7 +65,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useConverterStore } from '../stores/converter'
+import { useI18n } from 'vue-i18n'
+import { useConverterStore, isAudioFile } from '../stores/converter'
 
 // Components
 import FileUpload from '../components/converter/FileUpload.vue'
@@ -79,6 +80,7 @@ import PlayerStickyBar from '../components/converter/PlayerStickyBar.vue'
 
 // Composables
 const converterStore = useConverterStore()
+const { t } = useI18n()
 
 // Reactive state
 const files = computed(() => converterStore.files)
@@ -136,10 +138,7 @@ function handlePaste(event) {
   }
 
   // Nur Audio-Dateien berücksichtigen
-  const audioFiles = pastedFiles.filter(file =>
-    file.type.startsWith('audio/') ||
-    /\.(mp3|wav|ogg|m4a|flac|aac|wma)$/i.test(file.name || '')
-  )
+  const audioFiles = pastedFiles.filter(isAudioFile)
 
   if (audioFiles.length === 0) return
 
@@ -172,7 +171,12 @@ function removeConvertedFile(index) {
   converterStore.removeConvertedFile(index)
 }
 
+// Neuer Lauf ersetzt noch nicht gespeicherte Ergebnisse: vorher nachfragen
 async function startConversion() {
+  const unsaved = converterStore.convertedFiles.length
+  if (unsaved > 0 && !window.confirm(t('converter.status.confirmReconvert', { count: unsaved }))) {
+    return
+  }
   await converterStore.startConversion()
 }
 
@@ -182,6 +186,14 @@ function cancelConversion() {
 
 function retryConversion() {
   converterStore.retryConversion()
+}
+
+// Elemente, auf denen Enter/Esc ihre normale Bedeutung behalten (Knopf auslösen,
+// Auswahl schließen, Link folgen)
+const INTERACTIVE_SELECTOR = 'button, select, a[href], input, textarea, [contenteditable=""], [contenteditable="true"], [role="button"], [role="slider"]'
+
+function isInteractiveTarget(target) {
+  return !!(target && typeof target.closest === 'function' && target.closest(INTERACTIVE_SELECTOR))
 }
 
 // Tastaturkürzel
@@ -197,6 +209,9 @@ function handleKeydown(event) {
     const fileInput = document.querySelector('.file-input')
     if (fileInput) fileInput.click()
   }
+
+  // Enter und Esc nur, wenn kein Bedienelement den Fokus hat
+  if (isInteractiveTarget(event.target)) return
 
   // Enter: Konvertierung starten (wenn möglich)
   if (event.key === 'Enter' && !event.ctrlKey && !event.shiftKey) {
@@ -218,6 +233,14 @@ function handleKeydown(event) {
   }
 }
 
+// Rückfrage beim Schließen/Neuladen, solange etwas verloren ginge
+function handleBeforeUnload(event) {
+  if (converterStore.convertedFiles.length > 0 || converterStore.isConverting) {
+    event.preventDefault()
+    event.returnValue = ''
+  }
+}
+
 // Beim Verlassen der Seite noch offene Ergebnisse serverseitig aufräumen.
 // 'pagehide' deckt auch mobile Browser ab, in denen 'beforeunload' nicht feuert.
 function handlePageHide() {
@@ -228,17 +251,17 @@ onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
   document.addEventListener('paste', handlePaste)
   window.addEventListener('pagehide', handlePageHide)
+  window.addEventListener('beforeunload', handleBeforeUnload)
 })
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
   document.removeEventListener('paste', handlePaste)
   window.removeEventListener('pagehide', handlePageHide)
+  window.removeEventListener('beforeunload', handleBeforeUnload)
   // Beim Wechsel auf die Landingpage verstummt die Wiedergabe; Dateien und Ergebnisse bleiben im Store
   converterStore.setPlaying(false)
 })
 
-// Initialize - Backend version needs no initialization
-console.log('MP3 Konverter - Backend Mode')
 
 </script>

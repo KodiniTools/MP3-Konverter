@@ -39,6 +39,10 @@
             </span>
           </span>
           <span class="file-size">{{ formatFileSize(file.size) }}</span>
+          <span v-if="fileError(file)" class="file-error" role="status">
+            <span class="file-error-badge">{{ $t('converter.fileList.failed') }}</span>
+            {{ errorMessage(fileError(file), file.name) }}
+          </span>
         </div>
 
         <button
@@ -56,7 +60,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useConverterStore } from '../../stores/converter'
+import { useConverterStore, errorMessage } from '../../stores/converter'
 
 defineProps({
   files: {
@@ -71,6 +75,11 @@ const converterStore = useConverterStore()
 
 const currentTrackIndex = computed(() => converterStore.currentTrackIndex)
 const isPlaying = computed(() => converterStore.isPlaying)
+
+// Fehlercode aus dem letzten Lauf (fehlgeschlagene Datei) oder undefined
+function fileError(file) {
+  return converterStore.fileError(file)
+}
 
 // Läuft genau dieser Track gerade (geladen + Wiedergabe aktiv)?
 function isTrackPlaying(index) {

@@ -33,7 +33,7 @@
       "button": "Select Files",
       "pasteHint": "or paste from clipboard with Ctrl+V",
       "ariaLabel": "Select audio files",
-      "formats": "WAV, FLAC, OGG, M4A, AAC · up to 100 MB"
+      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA · up to 100 MB"
     },
     "fileList": {
       "heading": "Playlist",
@@ -41,7 +41,8 @@
       "playFile": "Play {name}",
       "pauseFile": "Pause {name}",
       "playing": "Playing",
-      "paused": "Paused"
+      "paused": "Paused",
+      "failed": "Error"
     },
     "results": {
       "heading": "Converted Files",
@@ -85,7 +86,6 @@
       "ariaLabel": "Conversion progress"
     },
     "status": {
-      "loadingApp": "Loading application...",
       "invalidFiles": "Please select valid audio files",
       "filesSelected": "{count} file selected | {count} files selected",
       "noFiles": "No files selected",
@@ -94,10 +94,6 @@
       "allFilesConverted": "All {count} files converted successfully!",
       "conversionError": "Conversion failed: {message}",
       "unknownError": "Unknown error",
-      "ffmpegReady": "FFmpeg ready - Select audio files",
-      "ffmpegLoaded": "FFmpeg loaded successfully - Ready to convert",
-      "ffmpegLoadError": "Error loading FFmpeg: {message}",
-      "ffmpegInit": "FFmpeg initialized",
       "readyForNext": "Ready for the next conversion.",
       "ready": "Ready – select audio files",
       "filesCount": "{count} file(s) selected",
@@ -108,10 +104,21 @@
       "saved": "Saved: {name}",
       "downloaded": "Downloaded: {name}",
       "notifyDoneTitle": "Conversion complete!",
-      "notifyDoneBody": "{count} file(s) converted successfully."
+      "notifyDoneBody": "{count} file(s) converted successfully.",
+      "tooLarge": "“{name}” is larger than {max} MB and was not added.",
+      "tooLargeMany": "{count} files are larger than {max} MB and were not added.",
+      "convertedWithErrors": "{done} of {total} file(s) converted, {failed} failed",
+      "confirmReconvert": "{count} converted file(s) have not been saved yet. Convert again anyway?",
+      "previewUnsupported": "“{name}” cannot be previewed in this browser. The conversion still works."
     },
     "introLabel": "YOUR WORKSPACE",
-    "introText": "Add files, choose audio quality and download the converted results."
+    "introText": "Add files, choose audio quality and download the converted results.",
+    "errors": {
+      "decode_failed": "“{name}” could not be read. Is it an intact audio file?",
+      "ffmpeg_timeout": "Converting “{name}” took too long.",
+      "network": "No connection to the server. Please check your internet connection and try again.",
+      "generic": "“{name}” could not be converted. Please try again."
+    }
   },
   "features": {
     "title": "Why choose our MP3 Converter?",
@@ -164,7 +171,7 @@
     "tool1": {
       "icon": "🎧",
       "title": "Playlist Generator",
-      "desc": "Create personalized playlists based on your favorite artists and genres."
+      "desc": "Create playlists (M3U, PLS, XSPF) from your own music files."
     },
     "tool2": {
       "icon": "🎶",
@@ -183,15 +190,15 @@
     "title": "Frequently Asked Questions",
     "q1": {
       "question": "How does the conversion work?",
-      "answer": "The conversion happens on our secure, German GDPR-compliant servers using state-of-the-art technology. Your files are automatically deleted after conversion."
+      "answer": "Your files are uploaded to the KodiniTools server and converted there. The uploaded file is deleted right after the conversion. The result is deleted as soon as you save or discard it or leave the page, at the latest after 60 minutes."
     },
     "q2": {
       "question": "Which formats are supported?",
-      "answer": "We support all common audio formats like WAV, FLAC, OGG, M4A, AAC and many more. Output is delivered as high-quality MP3 files."
+      "answer": "Input formats include MP3, WAV, FLAC, OGG, M4A, AAC and WMA. The output is either MP3 or AAC (.m4a file) at 128, 192, 256 or 320 kbps."
     },
     "q3": {
       "question": "Are there file size limits?",
-      "answer": "The maximum file size depends on your available memory. Generally, files up to 100MB can be processed without issues."
+      "answer": "Yes. Files of up to 100 MB each are possible; larger files are rejected when you add them. The number of files is not limited; they are converted one after another."
     },
     "q4": {
       "question": "Is it really free to use?",
@@ -199,7 +206,19 @@
     },
     "q5": {
       "question": "Are my files stored?",
-      "answer": "No, all files are only processed temporarily on our German servers and automatically deleted immediately after conversion."
+      "answer": "Only temporarily. The uploaded file is deleted right after the conversion. The result stays on the server until you save or discard it or leave the page, at most 60 minutes."
+    },
+    "q6": {
+      "question": "MP3 or AAC – which should I choose?",
+      "answer": "MP3 plays on practically every device and keeps title, artist and cover. AAC (.m4a) usually sounds slightly better at the same bitrate and keeps title and artist, but no cover."
+    },
+    "q7": {
+      "question": "Which bitrate is right?",
+      "answer": "128 kbps is enough for speech, podcasts and audiobooks (about 1 MB per minute). 192 kbps is a good default for music, 256 or 320 kbps for high quality. A higher bitrate than the source does not improve the sound."
+    },
+    "q8": {
+      "question": "Where do I find the finished files?",
+      "answer": "Under “Converted Files”, click “Save” for each file. In Chrome and Edge on a computer you choose folder and name yourself; in other browsers the file goes to your downloads folder."
     },
     "eyebrow": "HELP",
     "subtitle": "Answers to the most common questions about converting."

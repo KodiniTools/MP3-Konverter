@@ -14,7 +14,7 @@
   "hero": {
     "titleLead": "MP3 Konverter online –",
     "titleAccent": "einfach & schnell",
-    "subtitle": "Wandle WAV, FLAC, OGG, M4A und weitere unterstützte Audioformate in MP3 um – direkt hier, ohne Registrierung.",
+    "subtitle": "Wandeln Sie WAV, FLAC, OGG, M4A und weitere Audioformate in MP3 um – direkt hier, ohne Registrierung.",
     "trustBadge1": "100% Sicher",
     "trustBadge2": "Blitzschnell",
     "trustBadge3": "Kostenlos",
@@ -33,7 +33,7 @@
       "button": "Dateien auswählen",
       "pasteHint": "oder mit Strg+V aus der Zwischenablage einfügen",
       "ariaLabel": "Audiodateien auswählen",
-      "formats": "WAV, FLAC, OGG, M4A, AAC · bis 100 MB"
+      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA · bis 100 MB"
     },
     "fileList": {
       "heading": "Playliste",
@@ -41,11 +41,12 @@
       "playFile": "{name} abspielen",
       "pauseFile": "{name} pausieren",
       "playing": "Läuft",
-      "paused": "Pausiert"
+      "paused": "Pausiert",
+      "failed": "Fehler"
     },
     "results": {
       "heading": "Konvertierte Dateien",
-      "hint": "Klicke auf „Speichern“, um Dateiname und Speicherort selbst zu wählen.",
+      "hint": "Klicken Sie auf „Speichern“, um Dateiname und Speicherort selbst zu wählen.",
       "save": "Speichern",
       "saveFile": "{name} speichern",
       "removeFile": "Konvertierte Datei {name} verwerfen"
@@ -85,7 +86,6 @@
       "ariaLabel": "Konvertierungsfortschritt"
     },
     "status": {
-      "loadingApp": "Anwendung wird geladen...",
       "invalidFiles": "Bitte wählen Sie gültige Audiodateien aus",
       "filesSelected": "{count} Datei ausgewählt | {count} Dateien ausgewählt",
       "noFiles": "Keine Dateien ausgewählt",
@@ -94,10 +94,6 @@
       "allFilesConverted": "Alle {count} Dateien erfolgreich konvertiert!",
       "conversionError": "Fehler bei der Konvertierung: {message}",
       "unknownError": "Unbekannter Fehler",
-      "ffmpegReady": "FFmpeg bereit - Wählen Sie Audiodateien aus",
-      "ffmpegLoaded": "FFmpeg erfolgreich geladen - Bereit für Konvertierung",
-      "ffmpegLoadError": "Fehler beim Laden von FFmpeg: {message}",
-      "ffmpegInit": "FFmpeg initialisiert",
       "readyForNext": "Bereit für die nächste Konvertierung.",
       "ready": "Bereit – Audiodateien auswählen",
       "filesCount": "{count} Datei(en) ausgewählt",
@@ -108,10 +104,21 @@
       "saved": "Gespeichert: {name}",
       "downloaded": "Heruntergeladen: {name}",
       "notifyDoneTitle": "Konvertierung abgeschlossen!",
-      "notifyDoneBody": "{count} Datei(en) erfolgreich konvertiert."
+      "notifyDoneBody": "{count} Datei(en) erfolgreich konvertiert.",
+      "tooLarge": "„{name}“ ist größer als {max} MB und wurde nicht hinzugefügt.",
+      "tooLargeMany": "{count} Dateien sind größer als {max} MB und wurden nicht hinzugefügt.",
+      "convertedWithErrors": "{done} von {total} Datei(en) konvertiert, {failed} fehlgeschlagen",
+      "confirmReconvert": "{count} konvertierte Datei(en) sind noch nicht gespeichert. Trotzdem neu konvertieren?",
+      "previewUnsupported": "„{name}“ kann in diesem Browser nicht vorgehört werden. Die Umwandlung funktioniert trotzdem."
     },
-    "introLabel": "DEIN WORKSPACE",
-    "introText": "Dateien hinzufügen, Audioqualität einstellen und die fertigen Dateien herunterladen."
+    "introLabel": "IHR ARBEITSBEREICH",
+    "introText": "Dateien hinzufügen, Audioqualität einstellen und die fertigen Dateien herunterladen.",
+    "errors": {
+      "decode_failed": "„{name}“ konnte nicht gelesen werden. Ist es eine intakte Audiodatei?",
+      "ffmpeg_timeout": "Die Umwandlung von „{name}“ hat zu lange gedauert.",
+      "network": "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+      "generic": "„{name}“ konnte nicht umgewandelt werden. Bitte versuchen Sie es erneut."
+    }
   },
   "features": {
     "title": "Warum unser MP3 Konverter?",
@@ -164,7 +171,7 @@
     "tool1": {
       "icon": "🎧",
       "title": "Playlist Generator",
-      "desc": "Erstellen Sie personalisierte Playlists basierend auf Ihren Lieblingskünstlern und -genres."
+      "desc": "Wiedergabelisten (M3U, PLS, XSPF) aus Ihren eigenen Musikdateien erstellen."
     },
     "tool2": {
       "icon": "🎶",
@@ -183,15 +190,15 @@
     "title": "Häufig gestellte Fragen",
     "q1": {
       "question": "Wie funktioniert die Konvertierung?",
-      "answer": "Die Konvertierung erfolgt auf unseren sicheren, deutschen DSGVO-konformen Servern mithilfe modernster Technologie. Ihre Dateien werden nach der Konvertierung automatisch gelöscht."
+      "answer": "Ihre Dateien werden auf den KodiniTools-Server hochgeladen und dort umgewandelt. Die hochgeladene Datei wird direkt nach der Umwandlung gelöscht. Das Ergebnis wird gelöscht, sobald Sie es speichern oder verwerfen oder die Seite verlassen, spätestens nach 60 Minuten."
     },
     "q2": {
       "question": "Welche Formate werden unterstützt?",
-      "answer": "Wir unterstützen alle gängigen Audioformate wie WAV, FLAC, OGG, M4A, AAC und viele mehr. Die Ausgabe erfolgt als hochwertige MP3-Dateien."
+      "answer": "Eingangsformate sind z. B. MP3, WAV, FLAC, OGG, M4A, AAC und WMA. Ausgegeben wird wahlweise als MP3 oder als AAC (.m4a-Datei) mit 128, 192, 256 oder 320 kbps."
     },
     "q3": {
       "question": "Gibt es Dateigrößen-Limits?",
-      "answer": "Die maximale Dateigröße hängt von Ihrem verfügbaren Arbeitsspeicher ab. In der Regel können Dateien bis zu 100MB problemlos verarbeitet werden."
+      "answer": "Ja. Pro Datei sind bis zu 100 MB möglich; größere Dateien werden beim Hinzufügen abgewiesen. Die Anzahl der Dateien ist nicht begrenzt, sie werden nacheinander umgewandelt."
     },
     "q4": {
       "question": "Ist die Nutzung wirklich kostenlos?",
@@ -199,14 +206,26 @@
     },
     "q5": {
       "question": "Werden meine Dateien gespeichert?",
-      "answer": "Nein, alle Dateien werden nur temporär auf unseren deutschen Servern verarbeitet und unmittelbar nach der Konvertierung automatisch gelöscht."
+      "answer": "Nur vorübergehend. Die hochgeladene Datei wird direkt nach der Umwandlung gelöscht. Das Ergebnis bleibt auf dem Server, bis Sie es speichern oder verwerfen oder die Seite verlassen, höchstens 60 Minuten."
+    },
+    "q6": {
+      "question": "MP3 oder AAC – was soll ich wählen?",
+      "answer": "MP3 läuft auf praktisch jedem Gerät und übernimmt Titel, Künstler und Cover. AAC (.m4a) klingt bei gleicher Bitrate meist etwas besser und übernimmt Titel und Künstler, aber kein Cover."
+    },
+    "q7": {
+      "question": "Welche Bitrate ist die richtige?",
+      "answer": "128 kbps reicht für Sprache, Podcasts und Hörbücher (etwa 1 MB pro Minute). 192 kbps ist ein guter Standard für Musik, 256 oder 320 kbps für hohe Qualität. Eine höhere Bitrate als die der Quelle verbessert den Klang nicht."
+    },
+    "q8": {
+      "question": "Wo finde ich die fertigen Dateien?",
+      "answer": "Unter „Konvertierte Dateien“ klicken Sie bei jeder Datei auf „Speichern“. In Chrome und Edge am Computer wählen Sie Ordner und Namen selbst, in anderen Browsern landet die Datei im Download-Ordner."
     },
     "eyebrow": "HILFE",
     "subtitle": "Antworten auf die häufigsten Fragen zur Konvertierung."
   },
   "cta": {
-    "title": "Bereit, deine Audiodateien umzuwandeln?",
-    "text": "Starte mit dem kostenlosen KodiniTools MP3 Konverter – ohne Registrierung.",
+    "title": "Bereit, Ihre Audiodateien umzuwandeln?",
+    "text": "Starten Sie mit dem kostenlosen KodiniTools MP3 Konverter – ohne Registrierung.",
     "button": "Zum MP3 Konverter"
   }
 }

@@ -20,7 +20,9 @@
  *   PORT               Default 9009
  *   FILES_DIR          Ablage der Ergebnisse, Default <dieser Ordner>/files
  *   CONVERT_TTL_MS     Aufbewahrung nicht abgeholter Ergebnisse, Default 60 min,
- *                      0 schaltet den Sweeper ab
+ *                      0 schaltet den Sweeper ab. Der Sweeper räumt registrierte
+ *                      Ergebnisse und – nach einem Neustart – Ergebnis-Dateien im
+ *                      FILES_DIR nach ihrem Alter ab.
  *   FFMPEG_TIMEOUT_MS  Default 120000
  *   MAX_UPLOAD_BYTES   Default 314572800 (300 MB)
  */
@@ -138,28 +140,87 @@ function audioCodecArgs(fmt, bitrate, quality) {
   }
 }
 
-function runFfmpeg(args, timeoutMs = FFMPEG_TIMEOUT_MS) {
+/**
+ * Fehlercodes, die der Client sieht. Alles andere (ffmpeg-Protokoll, Pfade, Stacktraces)
+ * bleibt im Server-Log und wird als `server_error` gemeldet.
+ */
+const CLIENT_ERRORS = new Set([
+  'no_input',
+  'bad_format',
+  'bad_bitrate',
+  'bad_samplerate',
+  'bad_channels',
+  'file_too_large',
+  'upload_failed',
+  'ffmpeg_timeout',
+  'decode_failed',
+  'convert_failed',
+])
+
+/** ffmpeg-Ausgabe, die auf eine unlesbare oder beschädigte Eingabe hinweist. */
+const DECODE_ERROR_RE =
+  /Invalid data found|Error opening input|could not find codec|does not contain any stream|Output file .* does not contain any stream|Header missing|moov atom not found/i
+
+function codedError(code, detail) {
+  const err = new Error(code)
+  err.code = code
+  if (detail) err.detail = detail
+  return err
+}
+
+function statusFor(code) {
+  if (code === 'file_too_large') return 413
+  if (code === 'ffmpeg_timeout') return 504
+  if (code === 'decode_failed' || code === 'no_input' || code === 'upload_failed') return 422
+  if (code && code.startsWith('bad_')) return 400
+  return 500
+}
+
+/**
+ * Startet ffmpeg. `signal` bricht den Lauf ab (Client hat die Verbindung getrennt).
+ * Fehler tragen nur einen Code; das ffmpeg-Protokoll steht in `err.detail` (nur fürs Log).
+ */
+function runFfmpeg(args, { timeoutMs = FFMPEG_TIMEOUT_MS, signal } = {}) {
   return new Promise((resolve, reject) => {
     const ff = spawn('ffmpeg', ['-nostdin', ...args], { stdio: ['ignore', 'pipe', 'pipe'] })
     let stderr = ''
     let killedByTimeout = false
+    let killedByAbort = false
 
-    const timer = setTimeout(() => {
-      killedByTimeout = true
+    const kill = () => {
       try {
         ff.kill('SIGKILL')
       } catch (_) {}
+    }
+    const timer = setTimeout(() => {
+      killedByTimeout = true
+      kill()
     }, timeoutMs)
+    const onAbort = () => {
+      killedByAbort = true
+      kill()
+    }
+    if (signal) {
+      if (signal.aborted) onAbort()
+      else signal.addEventListener('abort', onAbort, { once: true })
+    }
 
-    ff.stderr.on('data', (d) => (stderr += d.toString()))
+    ff.stderr.on('data', (d) => {
+      // Nur das Ende behalten: die Fehlerursache steht zuletzt
+      stderr = (stderr + d.toString()).slice(-8000)
+    })
     ff.on('error', (e) => {
       clearTimeout(timer)
-      reject(new Error('ffmpeg_spawn_failed: ' + e.message))
+      if (signal) signal.removeEventListener('abort', onAbort)
+      reject(codedError('convert_failed', 'ffmpeg_spawn_failed: ' + e.message))
     })
     ff.on('close', (code) => {
       clearTimeout(timer)
-      if (killedByTimeout) return reject(new Error('ffmpeg_timeout'))
-      code === 0 ? resolve() : reject(new Error(stderr || 'ffmpeg_exit_' + code))
+      if (signal) signal.removeEventListener('abort', onAbort)
+      if (killedByAbort) return reject(codedError('aborted'))
+      if (killedByTimeout) return reject(codedError('ffmpeg_timeout'))
+      if (code === 0) return resolve()
+      reject(codedError(DECODE_ERROR_RE.test(stderr) ? 'decode_failed' : 'convert_failed', stderr))
     })
   })
 }
@@ -189,28 +250,45 @@ app.use('/files', express.static(FILES_DIR, { index: false, dotfiles: 'deny' }))
 // ENOENT-Stacktrace.
 app.use('/files', (_req, res) => res.status(404).json({ ok: false, error: 'file_not_found' }))
 
-app.post('/api/convert', upload.single('file'), async (req, res) => {
+// Upload mit eigener Fehlerbehandlung: zu große Dateien -> JSON 413 statt HTML-Fehlerseite
+function receiveFile(req, res, next) {
+  upload.single('file')(req, res, (err) => {
+    if (!err) return next()
+    const code = err.code === 'LIMIT_FILE_SIZE' ? 'file_too_large' : 'upload_failed'
+    console.error('[convert upload err]', err.message)
+    res.status(statusFor(code)).json({ ok: false, error: code })
+  })
+}
+
+app.post('/api/convert', receiveFile, async (req, res) => {
+  // Trennt der Client die Verbindung (Abbrechen, Seite geschlossen), bevor die Antwort
+  // raus ist, wird ffmpeg beendet und die Ausgabe nicht aufbewahrt.
+  const abort = new AbortController()
+  res.on('close', () => {
+    if (!res.writableFinished) abort.abort()
+  })
+  let outPath = null
   try {
-    if (!req.file) throw new Error('no_input')
+    if (!req.file) throw codedError('no_input')
 
     const fmt = String(req.body.format || '').toLowerCase()
-    if (!isAllowedFormat(fmt)) throw new Error('bad_format')
+    if (!isAllowedFormat(fmt)) throw codedError('bad_format')
 
     const quality = req.body.quality ? Math.max(1, Math.min(10, Number(req.body.quality))) : null
     const bitrate = req.body.bitrate || (quality ? qualityToBitrate(quality, fmt) : null)
     const { samplerate, channels } = req.body
     const normalize = String(req.body.normalize || 'false').toLowerCase() === 'true'
 
-    if (bitrate && !validateBitrate(bitrate)) throw new Error('bad_bitrate')
-    if (samplerate && !validateSampleRate(samplerate)) throw new Error('bad_samplerate')
-    if (channels && !validateChannels(channels)) throw new Error('bad_channels')
+    if (bitrate && !validateBitrate(bitrate)) throw codedError('bad_bitrate')
+    if (samplerate && !validateSampleRate(samplerate)) throw codedError('bad_samplerate')
+    if (channels && !validateChannels(channels)) throw codedError('bad_channels')
 
     const base = (path.parse(req.file.originalname || 'audio').name || 'audio').replace(
       /[^a-z0-9_\-.]+/gi,
       '_'
     )
     const outName = sanitizeOutputName(base + '-' + nanoid(6), fmt)
-    const outPath = path.join(FILES_DIR, outName)
+    outPath = path.join(FILES_DIR, outName)
 
     const args = ['-y', '-i', req.file.path]
     if (samplerate) args.push('-ar', String(samplerate))
@@ -219,7 +297,8 @@ app.post('/api/convert', upload.single('file'), async (req, res) => {
     args.push(...audioCodecArgs(fmt, bitrate, quality), outPath)
 
     console.log('[convert start]', { fmt, bitrate, samplerate, channels, normalize, out: outName })
-    await runFfmpeg(args)
+    await runFfmpeg(args, { signal: abort.signal })
+    if (abort.signal.aborted) throw codedError('aborted')
 
     const stats = fs.statSync(outPath)
     const deleteToken = nanoid(16)
@@ -235,9 +314,11 @@ app.post('/api/convert', upload.single('file'), async (req, res) => {
       deleteToken,
     })
   } catch (e) {
-    console.error('[convert err]', e.message)
-    const code = e.message === 'ffmpeg_timeout' ? 504 : e.message.startsWith('bad_') ? 400 : 500
-    res.status(code).json({ ok: false, error: e.message })
+    if (outPath) safeUnlink(outPath)
+    const code = CLIENT_ERRORS.has(e.code) ? e.code : e.code === 'aborted' ? 'aborted' : 'server_error'
+    console.error('[convert err]', code, e.detail || e.message)
+    if (code === 'aborted' || res.headersSent || res.destroyed) return
+    res.status(statusFor(code)).json({ ok: false, error: code })
   } finally {
     if (req.file && fs.existsSync(req.file.path)) safeUnlink(req.file.path)
   }
@@ -270,8 +351,12 @@ app.delete('/api/converted/:filename', (req, res) => {
   }
 })
 
-// Abgelaufene Ergebnisse aufräumen. Berührt ausschließlich Dateien, die dieser
-// Prozess selbst erzeugt und registriert hat.
+// Namensmuster der Ergebnisse (<basis>-<nanoid6>.<ext>, siehe /api/convert)
+const OUTPUT_NAME_RE = /-[A-Za-z0-9_-]{6}\.(mp3|wav|flac|aac|ogg|m4a|wma|opus|aiff)$/
+
+// Abgelaufene Ergebnisse aufräumen: registrierte Einträge nach createdAt und zusätzlich
+// Ergebnis-Dateien im FILES_DIR nach ihrem Alter. Letzteres erfasst Dateien, deren
+// Registrierung ein Neustart gelöscht hat. Andere Dateien bleiben unberührt.
 function sweepConvertedOutputs() {
   const now = Date.now()
   for (const [filename, entry] of convertedOutputs) {
@@ -280,13 +365,35 @@ function sweepConvertedOutputs() {
     safeUnlink(path.join(FILES_DIR, filename))
     console.log('[convert sweep]', filename)
   }
+  let names = []
+  try {
+    names = fs.readdirSync(FILES_DIR)
+  } catch (_) {
+    return
+  }
+  for (const name of names) {
+    if (!OUTPUT_NAME_RE.test(name) || convertedOutputs.has(name)) continue
+    const full = path.join(FILES_DIR, name)
+    try {
+      const st = fs.statSync(full)
+      if (!st.isFile() || now - st.mtimeMs < CONVERT_TTL_MS) continue
+    } catch (_) {
+      continue
+    }
+    safeUnlink(full)
+    console.log('[convert sweep orphan]', name)
+  }
 }
 
 if (CONVERT_TTL_MS > 0) {
+  // Beim Start einmal aufräumen (Reste aus der Zeit vor dem Neustart)
+  sweepConvertedOutputs()
   const sweepTimer = setInterval(sweepConvertedOutputs, 5 * 60 * 1000)
   // Der Timer darf den Prozess nicht am Beenden hindern
   if (typeof sweepTimer.unref === 'function') sweepTimer.unref()
 }
+
+module.exports = { sweepConvertedOutputs, OUTPUT_NAME_RE }
 
 app.listen(PORT, '127.0.0.1', () => {
   console.log('MP3 Konverter Backend auf http://127.0.0.1:' + PORT + ' (FILES_DIR=' + FILES_DIR + ')')
