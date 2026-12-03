@@ -5,49 +5,58 @@
     </h2>
     
     <form class="conversion-form" @submit.prevent>
-      <div class="options-grid">
-        <div class="option-group">
-          <label for="codecSelect" class="option-label">
-            {{ $t('converter.options.codecLabel') }}
-          </label>
-          <span class="select-control">
-            <select
-              id="codecSelect"
-              class="option-select"
-              :value="codec"
-              @change="$emit('update:codec', $event.target.value)"
-              required
-            >
-              <option value="libmp3lame">MP3 (LAME)</option>
-              <option value="aac">AAC</option>
-            </select>
-            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </span>
-        </div>
+      <!-- Codec: zwei Konsolen-Umschalter (native Radios, Pfeiltasten wechseln) -->
+      <fieldset class="eq-codec">
+        <legend class="option-label">{{ $t('converter.options.codecLabel') }}</legend>
+        <label
+          v-for="option in CODECS"
+          :key="option.value"
+          class="eq-seg-btn"
+          :class="{ 'is-active': codec === option.value }"
+        >
+          <input
+            type="radio"
+            name="codec"
+            class="visually-hidden"
+            :value="option.value"
+            :checked="codec === option.value"
+            @change="$emit('update:codec', option.value)"
+          >
+          {{ option.label }}
+        </label>
+      </fieldset>
 
-        <div class="option-group">
+      <!-- Bitrate: Fader auf der Metallplatte, vier Raststufen -->
+      <div class="eq-plate">
+        <div class="eq-plate-top">
           <label for="bitrateSelect" class="option-label">
             {{ $t('converter.options.bitrateLabel') }}
           </label>
-          <span class="select-control">
-            <select
-              id="bitrateSelect"
-              class="option-select"
-              :value="bitrate"
-              @change="$emit('update:bitrate', $event.target.value)"
-              required
-            >
-              <option value="128k">128 kbps</option>
-              <option value="192k">192 kbps</option>
-              <option value="256k">256 kbps</option>
-              <option value="320k">320 kbps</option>
-            </select>
-            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+          <span class="eq-plate-value" aria-hidden="true">{{ formatBitrate(bitrate) }}</span>
+        </div>
+        <div class="eq-fader-wrap">
+          <span class="eq-fader-ticks" aria-hidden="true">
+            <i v-for="option in BITRATES" :key="option"></i>
           </span>
+          <input
+            id="bitrateSelect"
+            class="eq-fader"
+            type="range"
+            min="0"
+            :max="BITRATES.length - 1"
+            step="1"
+            :value="bitrateIndex"
+            :aria-valuetext="formatBitrate(bitrate)"
+            :style="{ '--fill': fillPercent }"
+            @input="$emit('update:bitrate', BITRATES[Number($event.target.value)])"
+          >
+        </div>
+        <div class="eq-plate-scale" aria-hidden="true">
+          <span
+            v-for="option in BITRATES"
+            :key="option"
+            :class="{ 'is-active': option === bitrate }"
+          >{{ formatBitrate(option) }}</span>
         </div>
       </div>
     </form>
@@ -68,9 +77,19 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { formatBitrate } from '../../utils/format'
 
-defineProps({
+/** Auswählbare Codecs; die Werte gehen unverändert an den Server (wie zuvor im Select). */
+const CODECS = [
+  { value: 'libmp3lame', label: 'MP3 (LAME)' },
+  { value: 'aac', label: 'AAC' }
+]
+
+/** Raststufen des Bitrate-Faders, aufsteigend. */
+const BITRATES = ['128k', '192k', '256k', '320k']
+
+const props = defineProps({
   codec: {
     type: String,
     required: true
@@ -86,4 +105,11 @@ defineProps({
 })
 
 defineEmits(['update:codec', 'update:bitrate'])
+
+// Unbekannter Wert (sollte nicht vorkommen): Fader auf 192 kbps, gesendet wird weiter der Store-Wert
+const bitrateIndex = computed(() => {
+  const index = BITRATES.indexOf(props.bitrate)
+  return index >= 0 ? index : 1
+})
+const fillPercent = computed(() => `${(bitrateIndex.value / (BITRATES.length - 1)) * 100}%`)
 </script>

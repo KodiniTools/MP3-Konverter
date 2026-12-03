@@ -1,55 +1,69 @@
 <template>
-  <!-- Reine Konvertierungsanwendung (/app/): ohne Hero und Inhaltsabschnitte der Landingpage -->
-  <div class="converter-page">
+  <!-- Reine Konvertierungsanwendung (/app/) im Konsolen-Look des Interaktiven Equalizers:
+       links die dunkle Konsole (Upload, Optionen, Aktionen, Fortschritt), rechts Playliste und Ergebnisse -->
+  <div class="converter-page eq-look">
     <section class="converter-section" id="main-content">
       <div class="converter-wrapper">
         <div class="container">
           <div class="converter-intro">
-            <span class="converter-step">{{ $t('converter.introLabel') }}</span>
-            <h1>{{ $t('converter.title') }}</h1>
+            <h1>
+              <span class="eq-title-lead">{{ titleParts.lead }}</span>
+              <template v-if="titleParts.accent">{{ ' ' }}<span class="eq-title-accent">{{ titleParts.accent }}</span></template>
+            </h1>
             <p>{{ $t('converter.introText') }}</p>
           </div>
           <!-- Main Converter Content -->
-          <main class="main-content">
-            <FileUpload @files-selected="handleFilesSelected" />
-            
-            <FileList 
-              v-if="files.length > 0"
-              :files="files"
-              @remove-file="removeFile"
-            />
-            
-            <ConversionOptions 
-              v-model:codec="conversionSettings.codec"
-              v-model:bitrate="conversionSettings.bitrate"
-              :output-format="outputFormat"
-            />
-            
-            <ActionButtons
-              :disabled="!canConvert"
-              :is-converting="isConverting"
-              :is-cancelling="isCancelling"
-              @convert="startConversion"
-              @cancel="cancelConversion"
-              @retry="retryConversion"
-              :show-retry="showRetry"
-            />
-            
-            <ProgressSection
-              v-if="showProgress"
-              :progress="progress"
-              :is-processing="isProcessingFile"
-            />
+          <main class="main-content eq-workbench">
+            <div class="eq-console">
+              <FileUpload @files-selected="handleFilesSelected" />
 
-            <ConvertedFiles
-              v-if="convertedFiles.length > 0"
-              :files="convertedFiles"
-              @save="saveConvertedFile"
-              @remove="removeConvertedFile"
-            />
+              <ConversionOptions
+                v-model:codec="conversionSettings.codec"
+                v-model:bitrate="conversionSettings.bitrate"
+                :output-format="outputFormat"
+              />
+
+              <ActionButtons
+                :disabled="!canConvert"
+                :is-converting="isConverting"
+                :is-cancelling="isCancelling"
+                @convert="startConversion"
+                @cancel="cancelConversion"
+                @retry="retryConversion"
+                :show-retry="showRetry"
+              />
+
+              <ProgressSection
+                v-if="showProgress"
+                :progress="progress"
+                :is-processing="isProcessingFile"
+              />
+            </div>
+
+            <aside class="eq-side">
+              <FileList
+                v-if="files.length > 0"
+                :files="files"
+                @remove-file="removeFile"
+              />
+              <section v-else class="file-list-section eq-empty-panel" aria-labelledby="files-empty-heading">
+                <h2 id="files-empty-heading" class="section-heading">
+                  {{ $t('converter.fileList.heading') }}
+                </h2>
+                <p class="eq-empty">{{ $t('converter.fileList.empty') }}</p>
+              </section>
+
+              <ConvertedFiles
+                v-if="convertedFiles.length > 0"
+                :files="convertedFiles"
+                @save="saveConvertedFile"
+                @remove="removeConvertedFile"
+              />
+            </aside>
 
             <StatusMessage
               v-if="statusMessage"
+              class="eq-status"
               :message="statusMessage"
               :type="statusType"
             />
@@ -98,6 +112,12 @@ const showRetry = computed(() => converterStore.showRetry)
 const canConvert = computed(() => {
   return files.value.length > 0 && 
          !isConverting.value
+})
+
+/** Titel zweifarbig wie im Equalizer: erstes Wort Gold, Rest Blau ("MP3" | "Konverter"). */
+const titleParts = computed(() => {
+  const [lead = '', ...rest] = t('converter.title').trim().split(/\s+/)
+  return { lead, accent: rest.join(' ') }
 })
 
 const outputFormat = computed(() => {

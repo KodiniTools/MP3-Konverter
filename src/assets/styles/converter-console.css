@@ -1,0 +1,774 @@
+/*
+ * Anwendung /app/ im Konsolen-Look des Interaktiven Equalizers
+ * (Vorbild: KodiniTools/Interaktiver-Audioequalizer, src/assets/kodini-console-stage5.css).
+ *
+ * Bewusste Ausnahme von den flachen Regeln in main.scss (tests/designTokens.spec.js):
+ * Konsole, Metallplatte und Goldknöpfe brauchen Verläufe und eigene Schatten. Deshalb
+ * stehen sie hier, in einer eigenen Datei, und jede Regel ist auf .converter-page.eq-look
+ * begrenzt (geprüft in tests/converterConsole.spec.js). Die Konsole bleibt wie im Equalizer
+ * in hellem und dunklem Theme dunkel; die Kontrast-Themes bekommen flache Flächen.
+ */
+
+/* ---------- Konsolen-Variablen ---------- */
+.converter-page.eq-look {
+  --eq-console-bg: linear-gradient(180deg, #23262d, #16181d);
+  --eq-console-border: #3b4658;
+  --eq-console-text: #eef1f5;
+  --eq-console-muted: #a3acb9;
+  --eq-console-gold: #e9c27c;
+  --eq-console-btn: linear-gradient(180deg, #3c3f46, #2a2c31);
+  --eq-console-btn-hover: linear-gradient(180deg, #474b53, #33363c);
+  --eq-console-btn-border: #5a5f69;
+  --eq-console-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  --eq-screen-bg: linear-gradient(180deg, #3a3c42, #26282d);
+  --eq-screen-border: #4a4d55;
+  --eq-lcd-bg: #151a22;
+  --eq-lcd-grid:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 11.11%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 25%);
+  --eq-knob-gold: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
+  --eq-knob-gold-side: linear-gradient(90deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
+  --eq-knob-border: #7a5218;
+  --eq-on-knob: #2a1a04;
+  --eq-rail-dark: #101318;
+  --eq-rail-blue: #2f8ae8;
+  --eq-plate-text: #1b2230;
+  --eq-metal-plate:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.035) 1px 2px, transparent 2px 4px),
+    linear-gradient(90deg, #8a8f97 0%, #c9ccd1 18%, #e9eaec 32%, #b9bcc2 50%, #dcdde0 66%, #a6aab1 84%, #8d9198 100%);
+  --eq-kicker: #69d7e9;
+  --eq-focus: #69dce8;
+}
+
+:root[data-theme='light'] .converter-page.eq-look {
+  --eq-console-shadow: 0 30px 60px -24px rgba(40, 30, 10, 0.35);
+  --eq-kicker: #086a80;
+}
+
+/* Kontrast-Themes: keine Verläufe, keine Metalloptik, kräftige Rahmen */
+:root[data-theme='contrast-dark'] .converter-page.eq-look,
+:root[data-theme='contrast-light'] .converter-page.eq-look {
+  --eq-console-bg: #000000;
+  --eq-console-border: #ffffff;
+  --eq-console-text: #ffffff;
+  --eq-console-muted: #ffffff;
+  --eq-console-gold: #ffd27a;
+  --eq-console-btn: #000000;
+  --eq-console-btn-hover: #1a1a1a;
+  --eq-console-btn-border: #ffffff;
+  --eq-console-shadow: none;
+  --eq-screen-bg: #000000;
+  --eq-screen-border: #ffffff;
+  --eq-lcd-bg: #000000;
+  --eq-lcd-grid: none;
+  --eq-knob-gold: #ffd27a;
+  --eq-knob-gold-side: #ffd27a;
+  --eq-knob-border: #ffffff;
+  --eq-on-knob: #000000;
+  --eq-rail-dark: #3a3a3a;
+  --eq-rail-blue: #7cc4ff;
+  --eq-plate-text: #ffffff;
+  --eq-metal-plate: #000000;
+  --eq-kicker: var(--ds-text);
+  --eq-focus: #ffffff;
+}
+
+/* ---------- Seitenrahmen: keine Karte mehr, breitere Arbeitsfläche ---------- */
+.converter-page.eq-look .converter-section {
+  max-width: 1220px;
+  margin-bottom: 48px;
+}
+
+.converter-page.eq-look .converter-wrapper {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.converter-page.eq-look .container {
+  max-width: none;
+}
+
+/* ---------- Titel wie im Equalizer: Gold + Blau, Untertitel rechts ---------- */
+.converter-page.eq-look .converter-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 20px;
+  row-gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px 4px 0;
+}
+
+.converter-page.eq-look .converter-intro h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.converter-page.eq-look .eq-title-lead {
+  color: var(--ds-hero-title-gold);
+}
+
+.converter-page.eq-look .eq-title-accent {
+  color: var(--ds-hero-title-blue);
+  white-space: nowrap;
+}
+
+.converter-page.eq-look .converter-intro p {
+  margin: 0;
+  color: var(--eq-kicker);
+  font-size: 1rem;
+}
+
+/* ---------- Arbeitsfläche: Konsole links, Playliste rechts ---------- */
+.converter-page.eq-look .eq-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
+  gap: 16px;
+  align-items: start;
+}
+
+.converter-page.eq-look .eq-workbench > * {
+  min-width: 0;
+}
+
+.converter-page.eq-look .eq-status {
+  grid-column: 1 / -1;
+}
+
+.converter-page.eq-look .eq-side {
+  display: grid;
+  gap: 14px;
+}
+
+/* ---------- Konsole ---------- */
+.converter-page.eq-look .eq-console {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--eq-console-border);
+  border-radius: 26px;
+  background: var(--eq-console-bg);
+  box-shadow:
+    var(--eq-console-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .eq-console :focus-visible {
+  outline: 2px solid var(--eq-focus);
+  outline-offset: 2px;
+}
+
+/* Bildschirm (Upload und Fortschritt) wie das Spektrum-Display */
+.converter-page.eq-look .eq-console .file-upload-section,
+.converter-page.eq-look .eq-console .progress-section {
+  margin: 0;
+  padding: 8px 12px 8px;
+  border: 1px solid var(--eq-screen-border);
+  border-radius: 14px;
+  background: var(--eq-screen-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.converter-page.eq-look .eq-screen-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 6px;
+  font-size: 0.95rem;
+}
+
+.converter-page.eq-look .eq-screen-head h2 {
+  margin: 0;
+  color: var(--eq-console-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.converter-page.eq-look .eq-screen-max {
+  justify-self: end;
+  color: var(--eq-console-gold);
+}
+
+/* Ablagefläche als dunkles Display mit Raster */
+.converter-page.eq-look .eq-console .drop-area {
+  min-height: 0;
+  padding: clamp(18px, 3.2vh, 30px) 16px;
+  border: 1px solid #0c0f14;
+  border-radius: 6px;
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .eq-console .drop-area:hover,
+.converter-page.eq-look .eq-console .drop-area:focus-within {
+  border-color: #8c6a33;
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+}
+
+.converter-page.eq-look .eq-console .drop-area.drag-over {
+  border-color: var(--eq-rail-blue);
+  background: var(--eq-lcd-grid), var(--eq-lcd-bg);
+  box-shadow: inset 0 0 0 2px var(--eq-rail-blue);
+}
+
+.converter-page.eq-look .eq-console .upload-icon-wrap {
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 12px;
+  background: var(--eq-console-btn);
+  color: var(--eq-console-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.converter-page.eq-look .eq-console .drop-area.drag-over .upload-icon-wrap {
+  background: var(--eq-console-btn-hover);
+  color: var(--eq-console-gold);
+}
+
+.converter-page.eq-look .eq-console .drop-title {
+  color: var(--eq-console-text);
+  font-weight: 500;
+}
+
+.converter-page.eq-look .eq-console :is(.drop-formats, .drop-paste-hint) {
+  color: var(--eq-console-muted);
+}
+
+.converter-page.eq-look .eq-screen-axis {
+  display: flex;
+  justify-content: space-around;
+  margin: 6px 8px 0;
+  color: var(--eq-console-muted);
+  font-size: 0.78rem;
+}
+
+/* Konsolen-Buttons (Dateien auswählen, Codec, Abbrechen, Erneut versuchen) */
+.converter-page.eq-look .eq-console :is(.drop-btn, .eq-seg-btn, .cancel-btn.action-btn, .retry-btn.action-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  height: auto;
+  padding: 0 16px;
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 10px;
+  background: var(--eq-console-btn);
+  color: var(--eq-console-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.converter-page.eq-look .eq-console :is(.drop-btn, .eq-seg-btn, .cancel-btn.action-btn, .retry-btn.action-btn):hover:not(:disabled) {
+  border-color: #8c6a33;
+  background: var(--eq-console-btn-hover);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .eq-console .cancel-btn.action-btn {
+  color: #fca5a5;
+}
+
+/* ---------- Optionen: Titel + Codec in einer Zeile, darunter die Metallplatte ---------- */
+.converter-page.eq-look .eq-console .options-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.converter-page.eq-look .eq-console .options-section .section-heading {
+  display: block;
+  min-height: 0;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eq-console-text);
+  font-size: clamp(1.15rem, 1.6vw, 1.375rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.converter-page.eq-look .eq-console .options-section .section-heading::before {
+  content: none;
+}
+
+.converter-page.eq-look .eq-console .conversion-form {
+  display: contents;
+}
+
+.converter-page.eq-look .eq-console .option-label {
+  color: var(--eq-console-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.converter-page.eq-look .eq-codec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Legende im Flex-Fieldset: per float als normales Element in der Zeile */
+.converter-page.eq-look .eq-codec legend {
+  float: left;
+  margin-right: 2px;
+  padding: 0;
+}
+
+.converter-page.eq-look .eq-console .eq-seg-btn.is-active {
+  border-color: var(--eq-console-gold);
+  color: var(--eq-console-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(233, 194, 124, 0.25);
+}
+
+.converter-page.eq-look .eq-console .eq-seg-btn.is-active:hover {
+  color: var(--eq-console-gold);
+}
+
+.converter-page.eq-look .eq-console .eq-seg-btn:has(input:focus-visible) {
+  outline: 2px solid var(--eq-focus);
+  outline-offset: 2px;
+}
+
+/* Gebürstete Metallplatte mit dunkler Skalenleiste */
+.converter-page.eq-look .eq-plate {
+  grid-column: 1 / -1;
+  position: relative;
+  padding: 14px 22px 0;
+  border: 1px solid #5d6168;
+  border-radius: 12px;
+  background:
+    linear-gradient(to top, #1b1d22 0 34px, #000 34px 35px, transparent 35px),
+    var(--eq-metal-plate);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.converter-page.eq-look .eq-plate-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.converter-page.eq-look .eq-console .eq-plate .option-label {
+  color: var(--eq-plate-text);
+}
+
+.converter-page.eq-look .eq-plate-value {
+  padding: 1px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b4a12;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='contrast-dark'] .converter-page.eq-look .eq-plate-value,
+:root[data-theme='contrast-light'] .converter-page.eq-look .eq-plate-value {
+  border-color: var(--eq-console-border);
+  background: none;
+  color: var(--eq-console-gold);
+}
+
+.converter-page.eq-look .eq-fader-wrap {
+  position: relative;
+  padding: 20px 0 16px;
+}
+
+/* Raststriche genau unter den vier Daumenpositionen (Daumen 16 px breit) */
+.converter-page.eq-look .eq-fader-ticks {
+  position: absolute;
+  inset: 8px 8px 6px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.converter-page.eq-look .eq-fader-ticks i {
+  width: 1px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* #app im Selektor: schlägt die allgemeine Range-Regel in main.scss */
+#app .converter-page.eq-look input[type='range'].eq-fader {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--eq-rail-blue) 0 var(--fill, 33%),
+    var(--eq-rail-dark) var(--fill, 33%)
+  );
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+#app .converter-page.eq-look input[type='range'].eq-fader::-webkit-slider-thumb {
+  width: 16px;
+  height: 34px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 3px;
+  background:
+    linear-gradient(#4a2f0ab3, #4a2f0ab3) center / 2px 24px no-repeat,
+    var(--eq-knob-gold-side);
+  box-shadow:
+    0 3px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  cursor: grab;
+}
+
+#app .converter-page.eq-look input[type='range'].eq-fader::-moz-range-thumb {
+  width: 16px;
+  height: 34px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 3px;
+  background: var(--eq-knob-gold-side);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+#app .converter-page.eq-look input[type='range'].eq-fader::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--eq-rail-dark);
+}
+
+#app .converter-page.eq-look input[type='range'].eq-fader::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--eq-rail-blue);
+}
+
+#app .converter-page.eq-look input[type='range'].eq-fader:focus-visible {
+  outline: 2px solid var(--eq-focus);
+  outline-offset: 8px;
+}
+
+.converter-page.eq-look .eq-plate-scale {
+  position: relative;
+  height: 34px;
+  margin: 0 8px;
+  color: #d8dde5;
+  font-size: 0.8125rem;
+}
+
+.converter-page.eq-look .eq-plate-scale span {
+  position: absolute;
+  top: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.converter-page.eq-look .eq-plate-scale span:nth-child(1) {
+  left: 0;
+  transform: translate(-8px, -50%);
+}
+
+.converter-page.eq-look .eq-plate-scale span:nth-child(2) {
+  left: 33.333%;
+}
+
+.converter-page.eq-look .eq-plate-scale span:nth-child(3) {
+  left: 66.667%;
+}
+
+.converter-page.eq-look .eq-plate-scale span:nth-child(4) {
+  left: 100%;
+  transform: translate(calc(-100% + 8px), -50%);
+}
+
+.converter-page.eq-look .eq-plate-scale span.is-active {
+  color: var(--eq-console-gold);
+}
+
+/* Fußzeile der Optionen: Ausgabe-Chip und Tastenhinweise */
+.converter-page.eq-look .eq-console .options-footer {
+  grid-column: 1 / -1;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.converter-page.eq-look .eq-console .format-chip {
+  border: 1px solid var(--eq-console-btn-border);
+  background: none;
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .eq-console .format-chip svg {
+  color: var(--eq-console-gold);
+}
+
+.converter-page.eq-look .eq-console .keyboard-hint {
+  color: var(--eq-console-muted);
+}
+
+.converter-page.eq-look .eq-console .kbd {
+  border: 1px solid var(--eq-console-btn-border);
+  background: #2a2c31;
+  color: var(--eq-console-text);
+  box-shadow: none;
+}
+
+/* ---------- Konvertieren: goldener Reglerknopf ---------- */
+.converter-page.eq-look .eq-console .action-section {
+  margin: 0;
+}
+
+.converter-page.eq-look .eq-console .convert-btn.action-btn {
+  min-height: 50px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 12px;
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+}
+
+.converter-page.eq-look .eq-console .convert-btn.action-btn:hover:not(:disabled) {
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  filter: brightness(1.06);
+}
+
+.converter-page.eq-look .eq-console .convert-btn.action-btn:disabled:not(.converting-pulse) {
+  opacity: 0.5;
+  filter: grayscale(0.5);
+}
+
+/* ---------- Fortschritt als LED-Kette ---------- */
+.converter-page.eq-look .eq-console .progress-container {
+  gap: 12px;
+}
+
+.converter-page.eq-look .eq-console .progress-bar-container {
+  height: 22px;
+  padding: 4px;
+  border: 1px solid #0c0f14;
+  border-radius: 6px;
+  background: var(--eq-lcd-bg);
+}
+
+.converter-page.eq-look .eq-console .progress-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--eq-rail-blue) 0 9px, transparent 9px 12px);
+}
+
+.converter-page.eq-look .eq-console .progress-bar-container.shimmer-active::after {
+  background: repeating-linear-gradient(90deg, var(--eq-console-gold) 0 9px, transparent 9px 12px);
+}
+
+.converter-page.eq-look .eq-console .progress-text {
+  color: var(--eq-console-text);
+}
+
+/* ---------- Seitenpanels: Playliste und Ergebnisse ---------- */
+.converter-page.eq-look .eq-side :is(.file-list-section, .converted-list-section) {
+  margin: 0;
+  padding: 18px;
+  border-radius: 26px;
+}
+
+.converter-page.eq-look .eq-side :is(.file-list-section, .converted-list-section) .section-heading {
+  display: block;
+  min-height: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-text);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.converter-page.eq-look .eq-side :is(.file-list-section, .converted-list-section) .section-heading::before {
+  content: none;
+}
+
+/* Schmale Seitenspalte: lange Dateinamen mit Auslassungspunkten statt Umbruch mitten im Namen */
+.converter-page.eq-look .eq-side .file-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.converter-page.eq-look .eq-side .file-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.converter-page.eq-look .eq-empty {
+  margin: 0;
+  padding: 22px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  background: var(--ds-surface-2);
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* ---------- Player-Leiste: dunkel wie die Leiste des Equalizers ---------- */
+.converter-page.eq-look .player-sticky-bar {
+  /* zentriert ohne transform: die Einblend-Animation nutzt transform */
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-width: 1180px;
+  margin-inline: auto;
+  border: 1px solid var(--eq-console-border);
+  border-radius: 18px;
+  background: var(--eq-console-bg);
+  box-shadow: var(--eq-console-shadow);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .player-sticky-bar :is(.player-track-name) {
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .player-sticky-bar :is(.player-track-pos, .player-time) {
+  color: var(--eq-console-muted);
+}
+
+.converter-page.eq-look .player-sticky-bar .player-track-icon {
+  background: var(--eq-console-btn);
+  color: var(--eq-console-gold);
+}
+
+.converter-page.eq-look .player-sticky-bar .player-btn {
+  border: 1px solid var(--eq-console-btn-border);
+  border-radius: 10px;
+  background: var(--eq-console-btn);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .player-sticky-bar .player-btn:hover:not(:disabled) {
+  background: var(--eq-console-btn-hover);
+  color: var(--eq-console-text);
+}
+
+.converter-page.eq-look .player-sticky-bar .player-btn--primary,
+.converter-page.eq-look .player-sticky-bar .player-btn--primary:hover:not(:disabled) {
+  border-color: var(--eq-knob-border);
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+}
+
+#app .converter-page.eq-look .player-sticky-bar input[type='range'] {
+  background: var(--eq-rail-dark);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+#app .converter-page.eq-look .player-sticky-bar input[type='range']::-webkit-slider-thumb {
+  width: 22px;
+  height: 12px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 3px;
+  background: var(--eq-knob-gold);
+}
+
+#app .converter-page.eq-look .player-sticky-bar input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 12px;
+  border: 1px solid var(--eq-knob-border);
+  border-radius: 3px;
+  background: var(--eq-knob-gold);
+}
+
+#app .converter-page.eq-look .player-sticky-bar input[type='range']::-moz-range-progress {
+  background: var(--eq-rail-blue);
+}
+
+/* ---------- Responsiv ---------- */
+@media (max-width: 900px) {
+  .converter-page.eq-look .eq-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .converter-page.eq-look .eq-console {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .converter-page.eq-look .eq-console .options-section {
+    grid-template-columns: 1fr;
+  }
+
+  .converter-page.eq-look .eq-plate {
+    padding-inline: 16px;
+  }
+
+  .converter-page.eq-look .eq-plate-scale {
+    font-size: 0.72rem;
+  }
+
+  .converter-page.eq-look .eq-screen-axis {
+    display: none;
+  }
+
+  .converter-page.eq-look .eq-screen-head {
+    grid-template-columns: auto 1fr;
+  }
+
+  .converter-page.eq-look .eq-screen-label {
+    display: none;
+  }
+
+  .converter-page.eq-look .eq-screen-head h2 {
+    text-align: left;
+  }
+
+  .converter-page.eq-look .player-sticky-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+}

@@ -33,7 +33,9 @@
       "button": "Select Files",
       "pasteHint": "or paste from clipboard with Ctrl+V",
       "ariaLabel": "Select audio files",
-      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA · up to 100 MB"
+      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA",
+      "screenLabel": "Input",
+      "maxSize": "up to 100 MB"
     },
     "fileList": {
       "heading": "Playlist",
@@ -42,7 +44,8 @@
       "pauseFile": "Pause {name}",
       "playing": "Playing",
       "paused": "Paused",
-      "failed": "Error"
+      "failed": "Error",
+      "empty": "No files selected yet"
     },
     "results": {
       "heading": "Converted Files",
