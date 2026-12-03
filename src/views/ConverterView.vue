@@ -10,7 +10,6 @@
               <span class="eq-title-lead">{{ titleParts.lead }}</span>
               <template v-if="titleParts.accent">{{ ' ' }}<span class="eq-title-accent">{{ titleParts.accent }}</span></template>
             </h1>
-            <p>{{ $t('converter.introText') }}</p>
           </div>
           <!-- Main Converter Content -->
           <main class="main-content eq-workbench">

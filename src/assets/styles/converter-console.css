@@ -36,13 +36,11 @@
   --eq-metal-plate:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.035) 1px 2px, transparent 2px 4px),
     linear-gradient(90deg, #8a8f97 0%, #c9ccd1 18%, #e9eaec 32%, #b9bcc2 50%, #dcdde0 66%, #a6aab1 84%, #8d9198 100%);
-  --eq-kicker: #69d7e9;
   --eq-focus: #69dce8;
 }
 
 :root[data-theme='light'] .converter-page.eq-look {
   --eq-console-shadow: 0 30px 60px -24px rgba(40, 30, 10, 0.35);
-  --eq-kicker: #086a80;
 }
 
 /* Kontrast-Themes: keine Verläufe, keine Metalloptik, kräftige Rahmen */
@@ -69,7 +67,6 @@
   --eq-rail-blue: #7cc4ff;
   --eq-plate-text: #ffffff;
   --eq-metal-plate: #000000;
-  --eq-kicker: var(--ds-text);
   --eq-focus: #ffffff;
 }
 
@@ -90,7 +87,7 @@
   max-width: none;
 }
 
-/* ---------- Titel wie im Equalizer: Gold + Blau, Untertitel rechts ---------- */
+/* ---------- Titel wie im Equalizer: Gold + Blau (ohne Untertitel) ---------- */
 .converter-page.eq-look .converter-intro {
   display: flex;
   flex-wrap: wrap;
@@ -117,12 +114,6 @@
 .converter-page.eq-look .eq-title-accent {
   color: var(--ds-hero-title-blue);
   white-space: nowrap;
-}
-
-.converter-page.eq-look .converter-intro p {
-  margin: 0;
-  color: var(--eq-kicker);
-  font-size: 1rem;
 }
 
 /* ---------- Arbeitsfläche: Konsole links, Playliste rechts ---------- */
