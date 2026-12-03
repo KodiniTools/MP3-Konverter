@@ -11,6 +11,8 @@ import './design-system/tokens-contrast.css'
 // Landing-Tokens, die nur der Playlist Generator hat (Buttons, Hintergrund, Karten)
 import './design-system/tokens-playlist-generator.css'
 import './assets/styles/main.scss'
+// Konsolen-Look des Interaktiven Equalizers für /app/ (eigene Datei: braucht Verläufe, s. Dateikopf)
+import './assets/styles/converter-console.css'
 
 // Create Vue App
 const app = createApp(App)

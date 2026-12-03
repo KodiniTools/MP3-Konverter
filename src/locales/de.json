@@ -33,7 +33,9 @@
       "button": "Dateien auswählen",
       "pasteHint": "oder mit Strg+V aus der Zwischenablage einfügen",
       "ariaLabel": "Audiodateien auswählen",
-      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA · bis 100 MB"
+      "formats": "MP3, WAV, FLAC, OGG, M4A, AAC, WMA",
+      "screenLabel": "Eingang",
+      "maxSize": "bis 100 MB"
     },
     "fileList": {
       "heading": "Playliste",
@@ -42,7 +44,8 @@
       "pauseFile": "{name} pausieren",
       "playing": "Läuft",
       "paused": "Pausiert",
-      "failed": "Fehler"
+      "failed": "Fehler",
+      "empty": "Noch keine Dateien ausgewählt"
     },
     "results": {
       "heading": "Konvertierte Dateien",

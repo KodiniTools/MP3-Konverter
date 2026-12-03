@@ -1,9 +1,12 @@
 <template>
   <section class="file-upload-section" aria-labelledby="upload-heading">
-    <h2 id="upload-heading" class="visually-hidden">
-      {{ $t('converter.upload.heading') }}
-    </h2>
-    
+    <!-- Kopfzeile wie über dem Spektrum-Display des Equalizers -->
+    <div class="eq-screen-head">
+      <span class="eq-screen-label" aria-hidden="true">{{ $t('converter.upload.screenLabel') }}</span>
+      <h2 id="upload-heading">{{ $t('converter.upload.heading') }}</h2>
+      <span class="eq-screen-max">{{ $t('converter.upload.maxSize') }}</span>
+    </div>
+
     <div
       ref="dropArea"
       class="drop-area"
@@ -41,6 +44,11 @@
         >
       </div>
     </div>
+
+    <!-- Achse unter dem Display: unterstützte Eingangsformate (rein dekorativ, steht auch oben im Text) -->
+    <div class="eq-screen-axis" aria-hidden="true">
+      <span v-for="format in INPUT_FORMATS" :key="format">{{ format }}</span>
+    </div>
   </section>
 </template>
 
@@ -48,6 +56,8 @@
 import { ref } from 'vue'
 
 const emit = defineEmits(['files-selected'])
+
+const INPUT_FORMATS = ['MP3', 'WAV', 'FLAC', 'OGG', 'M4A', 'AAC', 'WMA']
 
 const dropArea = ref(null)
 const fileInput = ref(null)
