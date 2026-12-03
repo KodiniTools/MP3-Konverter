@@ -126,6 +126,7 @@ describe('ConverterView-Titel', () => {
       expect(wrapper.find('.eq-title-lead').text()).toBe(lead)
       expect(wrapper.find('.eq-title-accent').text()).toBe(accent)
       expect(wrapper.find('.eq-empty').exists()).toBe(true)
+      expect(wrapper.find('.converter-intro p').exists()).toBe(false)
       wrapper.unmount()
     }
     i18n.global.locale.value = 'de'
