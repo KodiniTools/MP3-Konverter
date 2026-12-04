@@ -21,6 +21,10 @@ const unescape = (value) =>
     .replace(/&amp;/g, '&')
 const pick = (source, pattern) => unescape(source.match(pattern)?.[1] ?? '')
 const headOf = (source) => source.slice(0, source.search(/<\/head>/i))
+/** Body ohne die statische H1 im App-Container (die ist je Sprache verschieden). */
+const bodyOf = (source) =>
+  source.slice(source.search(/<\/head>/i)).replace(/(<div id="app">)<h1>[^<]*<\/h1>/, '$1')
+const h1Of = (source) => pick(source, /<div id="app"><h1>([^<]*)<\/h1><\/div>/)
 const title = (source) => pick(headOf(source), /<title[^>]*>([\s\S]*?)<\/title>/i)
 const lang = (source) => pick(source, /<html\b[^>]*\slang="([^"]*)"/i)
 const meta = (source, name) =>
@@ -59,7 +63,7 @@ test('englische Fassung: Open Graph und Twitter folgen, soweit vorhanden', () =>
 test('hreflang, Body und SSI-Includes bleiben unverändert', () => {
   assert.equal(hreflangs(html).length, 3)
   assert.deepEqual(hreflangs(en), hreflangs(html))
-  assert.equal(en.slice(en.search(/<\/head>/i)), html.slice(html.search(/<\/head>/i)))
+  assert.equal(bodyOf(en), bodyOf(html))
   const includes = (source) => source.match(/<!--\s*#include [^>]*-->/g) ?? []
   assert.deepEqual(includes(en), includes(html))
 })
@@ -107,7 +111,7 @@ test('App-Seite (/app/): eigener Head und hreflang-Ziele, Body unverändert', as
     assert.equal(meta(out, 'og:url'), url)
     const hrefs = hreflangs(out).map((tag) => tag.match(/\shref="([^"]*)"/)[1])
     assert.deepEqual(hrefs.sort(), [APP_URL, APP_URL, `${APP_URL}?lang=en`].sort())
-    assert.equal(out.slice(out.search(/<\/head>/i)), html.slice(html.search(/<\/head>/i)))
+    assert.equal(bodyOf(out), bodyOf(html))
     assert.ok(APP_PAGE_META[locale].title.length <= 70)
     assert.ok(APP_PAGE_META[locale].description.length >= 120 && APP_PAGE_META[locale].description.length <= 160)
   }
@@ -118,4 +122,43 @@ test('alternates: fehlendes hreflang bricht ab', () => {
     () => localizeHtml(html, { lang: 'en', ...EN, canonical: EN_URL, alternates: [{ hreflang: 'fr', href: 'x' }] }),
     /hreflang=fr/,
   )
+})
+
+test('H1 steht je Sprache und Seite schon im HTML, Vue ersetzt sie beim Start', async () => {
+  const { APP_PAGE_META, APP_URL } = await import('../src/config/pageMeta.js')
+  const { localeUrls } = await import('../src/utils/localeSeo.js')
+  // Quelldatei = deutsche Startseite
+  assert.equal(h1Of(html), DE.h1)
+  assert.equal(h1Of(en), EN.h1)
+  assert.equal((en.match(/<h1/g) ?? []).length, 1)
+  for (const locale of ['de', 'en']) {
+    const { canonical: url, alternates } = localeUrls(APP_URL, locale)
+    const out = localizeHtml(html, { lang: locale, ...APP_PAGE_META[locale], canonical: url, alternates })
+    assert.equal(h1Of(out), APP_PAGE_META[locale].h1)
+    assert.equal((out.match(/<h1/g) ?? []).length, 1)
+  }
+})
+
+test('H1 passt zu den sichtbaren Überschriften der App (Locale-Dateien)', async () => {
+  const de = JSON.parse(readFileSync(new URL('../src/locales/de.json', import.meta.url), 'utf8'))
+  const hero = readFileSync(new URL('../src/components/layout/HeroSection.vue', import.meta.url), 'utf8')
+  assert.ok(hero.includes("$t('hero.titleLead')") && hero.includes("$t('hero.titleAccent')"))
+  assert.equal(DE.h1, `${de.hero.titleLead} ${de.hero.titleAccent}`)
+})
+
+test('Container mit fremdem Inhalt oder ohne #app bricht ab', () => {
+  const page = (body) =>
+    `<html lang="de"><head><title>T</title><meta name="description" content="D">` +
+    `<link rel="canonical" href="${DE_URL}"></head><body>${body}</body></html>`
+  const head = { lang: 'en', title: 'T', description: 'D', canonical: EN_URL, h1: 'H' }
+  assert.ok(localizeHtml(page('<div id="app"></div>'), head).includes('<div id="app"><h1>H</h1></div>'))
+  assert.throws(() => localizeHtml(page('<div id="app"><p>x</p></div>'), head), /id="app"/)
+  assert.throws(() => localizeHtml(page(''), head), /id="app"/)
+})
+
+test('alle Titel halten höchstens 65 Zeichen', async () => {
+  const { APP_PAGE_META } = await import('../src/config/pageMeta.js')
+  for (const meta of [PAGE_META.de, PAGE_META.en, APP_PAGE_META.de, APP_PAGE_META.en]) {
+    assert.ok(meta.title.length <= 65, `${meta.title} (${meta.title.length})`)
+  }
 })
