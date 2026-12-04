@@ -18,7 +18,7 @@ describe('index.html SEO-Kopf', () => {
     const title = head.querySelector('title')?.textContent ?? ''
     const description = attr('meta[name="description"]', 'content') ?? ''
     expect(title).toMatch(/^MP3 Konverter/)
-    expect(title.length).toBeLessThanOrEqual(70)
+    expect(title.length).toBeLessThanOrEqual(65)
     expect(description.length).toBeGreaterThanOrEqual(120)
     expect(description.length).toBeLessThanOrEqual(160)
   })
