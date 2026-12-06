@@ -80,6 +80,63 @@ describe('converter-console.css', () => {
   })
 })
 
+describe('Heller Modus: helle Konsole mit WCAG-AA-Kontrasten', () => {
+  const light = parseBlock(css, ":root[data-theme='light'] .converter-page.eq-look", 'converter-console.css')
+
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  /** Alle Hex-Farben eines Variablenwerts (bei Verläufen jeder Stopp). */
+  const stops = (name) => light[name].match(/#[0-9a-f]{6}\b/gi) ?? []
+  /** Schlechtester Kontrast einer Farbe gegen alle Stopps der Flächen. */
+  const worst = (fg, ...surfaces) => Math.min(...surfaces.flatMap(stops).map((bg) => contrast(fg, bg)))
+
+  it('alle Flächen sind hell', () => {
+    for (const name of ['--eq-console-bg', '--eq-console-btn', '--eq-console-btn-hover', '--eq-screen-bg', '--eq-lcd-bg', '--eq-metal-plate']) {
+      expect(stops(name).length, name).toBeGreaterThan(0)
+      for (const stop of stops(name)) expect(luminance(stop), `${name} ${stop}`).toBeGreaterThan(0.6)
+    }
+  })
+
+  it.each([
+    ['--eq-console-text', ['--eq-console-bg', '--eq-console-btn', '--eq-console-btn-hover', '--eq-screen-bg', '--eq-lcd-bg']],
+    ['--eq-console-muted', ['--eq-console-bg', '--eq-screen-bg', '--eq-lcd-bg']],
+    ['--eq-console-gold', ['--eq-console-bg', '--eq-console-btn', '--eq-screen-bg', '--eq-lcd-bg']],
+    ['--eq-plate-text', ['--eq-metal-plate']]
+  ])('Text %s erreicht 4,5:1 auf seinen Flächen', (text, surfaces) => {
+    expect(worst(light[text], ...surfaces)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('Schrift auf dem goldenen Knopf erreicht 4,5:1 (dunkelster Stopp im Textbereich)', () => {
+    const base = parseBlock(css, '.converter-page.eq-look', 'converter-console.css')
+    const gold = base['--eq-knob-gold'].match(/#[0-9a-f]{6}\b/gi)
+    for (const stop of gold) expect(contrast(light['--eq-on-knob'], stop), stop).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['--eq-console-btn-border', ['--eq-console-bg', '--eq-lcd-bg', '--eq-screen-bg']],
+    ['--eq-rail-dark', ['--eq-metal-plate']],
+    ['--eq-rail-blue', ['--eq-metal-plate', '--eq-lcd-bg']],
+    ['--eq-knob-border', ['--eq-metal-plate']],
+    ['--eq-focus', ['--eq-console-bg', '--eq-metal-plate', '--eq-lcd-bg']]
+  ])('Bedienelement %s erreicht 3:1 gegen seine Umgebung', (color, surfaces) => {
+    expect(worst(light[color], ...surfaces)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('Zustände sind nicht nur über Farbe erkennbar (Haken beim Codec, Unterstrich bei der Bitrate)', () => {
+    expect(cssNoComments).toMatch(/\.eq-seg-btn\.is-active::before \{\s*content: '✓';/)
+    expect(cssNoComments).toMatch(/\.eq-plate-scale span\.is-active \{[^}]*font-weight: 700;[^}]*text-decoration: underline;/)
+  })
+})
+
 describe('ConversionOptions im Konsolen-Look', () => {
   function mountOptions(props = {}) {
     return mount(ConversionOptions, {

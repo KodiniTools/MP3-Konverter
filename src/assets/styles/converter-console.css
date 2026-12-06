@@ -5,8 +5,8 @@
  * Bewusste Ausnahme von den flachen Regeln in main.scss (tests/designTokens.spec.js):
  * Konsole, Metallplatte und Goldknöpfe brauchen Verläufe und eigene Schatten. Deshalb
  * stehen sie hier, in einer eigenen Datei, und jede Regel ist auf .converter-page.eq-look
- * begrenzt (geprüft in tests/converterConsole.spec.js). Die Konsole bleibt wie im Equalizer
- * in hellem und dunklem Theme dunkel; die Kontrast-Themes bekommen flache Flächen.
+ * begrenzt (geprüft in tests/converterConsole.spec.js). Im dunklen Theme ist die Konsole
+ * dunkel wie im Equalizer, im hellen Theme hell; die Kontrast-Themes bekommen flache Flächen.
  */
 
 /* ---------- Konsolen-Variablen ---------- */
@@ -39,8 +39,33 @@
   --eq-focus: #69dce8;
 }
 
+/* Heller Modus: helle Konsole. Alle Paare erfüllen WCAG 2.1 AA (Text 4,5:1, Bedienelemente 3:1),
+   geprüft in tests/converterConsole.spec.js */
 :root[data-theme='light'] .converter-page.eq-look {
-  --eq-console-shadow: 0 30px 60px -24px rgba(40, 30, 10, 0.35);
+  --eq-console-bg: linear-gradient(180deg, #ffffff, #f1efe9);
+  --eq-console-border: #b5ae9f;
+  --eq-console-text: #14213a;
+  --eq-console-muted: #3f4a60;
+  --eq-console-gold: #734d10;
+  --eq-console-btn: linear-gradient(180deg, #ffffff, #ece9e1);
+  --eq-console-btn-hover: linear-gradient(180deg, #ffffff, #e2ded3);
+  --eq-console-btn-border: #7d7767;
+  --eq-console-shadow: 0 24px 48px -28px rgba(40, 30, 10, 0.35);
+  --eq-screen-bg: linear-gradient(180deg, #f5f3ee, #e9e6de);
+  --eq-screen-border: #b5ae9f;
+  --eq-lcd-bg: #fdfcfa;
+  --eq-lcd-grid:
+    repeating-linear-gradient(90deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 11.11%),
+    repeating-linear-gradient(0deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 25%);
+  --eq-knob-border: #6b4712;
+  --eq-on-knob: #1c1102;
+  --eq-rail-dark: #5a6373;
+  --eq-rail-blue: #0f5aa8;
+  --eq-plate-text: #14213a;
+  --eq-metal-plate:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, rgba(0, 0, 0, 0.02) 1px 2px, transparent 2px 4px),
+    linear-gradient(90deg, #dcdee2 0%, #eeeff1 18%, #f8f8f9 32%, #e4e6e9 50%, #f1f2f3 66%, #e0e2e6 84%, #dcdee2 100%);
+  --eq-focus: #0058a0;
 }
 
 /* Kontrast-Themes: keine Verläufe, keine Metalloptik, kräftige Rahmen */
@@ -714,6 +739,92 @@
 
 #app .converter-page.eq-look .player-sticky-bar input[type='range']::-moz-range-progress {
   background: var(--eq-rail-blue);
+}
+
+/* ---------- Heller Modus: Flächen, Rahmen und Zustände ---------- */
+:root[data-theme='light'] .converter-page.eq-look .eq-console {
+  box-shadow: var(--eq-console-shadow), inset 0 1px 0 #ffffff;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .file-upload-section,
+:root[data-theme='light'] .converter-page.eq-look .eq-console .progress-section {
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .drop-area {
+  border: 1px dashed #7d7767;
+  box-shadow: none;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .drop-area:hover,
+:root[data-theme='light'] .converter-page.eq-look .eq-console .drop-area:focus-within {
+  border-color: #734d10;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .drop-area.drag-over {
+  border-style: solid;
+  border-color: #0f5aa8;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console :is(.upload-icon-wrap, .drop-btn, .eq-seg-btn, .cancel-btn.action-btn, .retry-btn.action-btn) {
+  box-shadow: 0 1px 2px rgba(20, 33, 58, 0.12);
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console :is(.drop-btn, .eq-seg-btn, .cancel-btn.action-btn, .retry-btn.action-btn):hover:not(:disabled) {
+  border-color: #734d10;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .cancel-btn.action-btn {
+  color: #a3221b;
+}
+/* Gewählter Codec: nicht nur Farbe, auch dickerer Rahmen, Tönung und Haken */
+:root[data-theme='light'] .converter-page.eq-look .eq-console .eq-seg-btn.is-active {
+  border-color: #734d10;
+  background: #f8ecd4;
+  color: #5c3d0b;
+  box-shadow: inset 0 0 0 1px #734d10;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .eq-seg-btn.is-active::before {
+  content: '✓';
+  font-size: 0.85em;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-plate {
+  border-color: #8f96a1;
+  background:
+    linear-gradient(to top, #f1efe9 0 34px, #8f96a1 34px 35px, transparent 35px),
+    var(--eq-metal-plate);
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(20, 33, 58, 0.12);
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-plate-value {
+  border-color: #7d7767;
+  background: #ffffff;
+  color: #5c3d0b;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-fader-ticks i {
+  background: #5a6373;
+}
+:root[data-theme='light'] #app .converter-page.eq-look input[type='range'].eq-fader {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme='light'] #app .converter-page.eq-look input[type='range'].eq-fader::-webkit-slider-thumb {
+  box-shadow: 0 2px 3px rgba(20, 33, 58, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-plate-scale {
+  color: #3f4a60;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-plate-scale span.is-active {
+  color: #5c3d0b;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .kbd {
+  background: #ffffff;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .convert-btn.action-btn {
+  box-shadow: 0 2px 4px rgba(20, 33, 58, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .progress-bar-container {
+  border-color: #7d7767;
+}
+:root[data-theme='light'] .converter-page.eq-look .eq-console .progress-bar-container.shimmer-active::after {
+  background: repeating-linear-gradient(90deg, #734d10 0 9px, transparent 9px 12px);
+}
+:root[data-theme='light'] #app .converter-page.eq-look .player-sticky-bar input[type='range'] {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- Responsiv ---------- */
