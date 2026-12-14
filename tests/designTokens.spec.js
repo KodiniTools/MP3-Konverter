@@ -102,11 +102,10 @@ describe('main.scss auf Tokens v2', () => {
     }
   })
 
-  it('Gefüllte Buttons hellgold: Landing-Button, Konvertieren, Abspielen, Player, Skip-Link, aktive Sprache', () => {
+  it('Gefüllte Buttons hellgold: Landing-Button, Konvertieren, Abspielen, Player, Skip-Link', () => {
     expect(styles).toMatch(
       /\.hero-cta,\s*\.convert-btn\.action-btn,[^{]*\.player-btn--primary,\s*\.skip-link \{[^}]*background-image: var\(--btn-gold-bg\);[^}]*color: var\(--btn-gold-text\);[^}]*text-shadow: var\(--btn-gold-contour\);/
     )
-    expect(styles).toMatch(/\.global-nav-lang-btn\.active \{[^}]*background-image: var\(--btn-gold-bg\) !important;[^}]*text-shadow: var\(--btn-gold-contour\) !important;/)
     expect(styles).toMatch(/\.skip-link:focus-visible \{\s*outline: 3px solid var\(--btn-gold-focus\);\s*outline-offset: 3px;/)
     expect(styles).toMatch(/@media \(forced-colors: active\) \{[^@]*text-shadow: none;/)
     expect(stylesNoComments).not.toMatch(/--ds-accent-fill-grad|--ds-on-accent-fill/)
@@ -252,8 +251,8 @@ describe('Partial-Angleichung aus dem Collage Maker', () => {
     expect(styles).not.toMatch(/body > :not\(#app\):not\(script\) span:empty \{/)
   })
 
-  it('zeigt die aktive Sprache als Primärfläche', () => {
-    expect(styles).toMatch(/\.global-nav-lang-btn\.active \{\s*background-color: var\(--ds-accent\) !important;\s*color: var\(--ds-on-accent\) !important;/)
+  it('überlässt die aktive Sprache dem zentralen Home-Partial', () => {
+    expect(styles).not.toContain('.global-nav-lang-btn')
   })
 
   it('hält den Cookie-Banner über Navigation und Dropdowns', () => {
