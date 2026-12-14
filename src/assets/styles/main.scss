@@ -2573,23 +2573,12 @@ body .landing-page .hero--landing .trust-badges {
 /* Button wie .btn-hero im Playlist Generator */
 body .landing-page :is(.hero-cta, .hero-secondary) {
   gap: var(--ds-space-2);
-  height: var(--ds-control-lg);
+  height: 44px;
   min-height: 0;
   padding: 0 var(--ds-space-5);
   border-radius: var(--ds-radius-md);
   font-size: var(--ds-text-lg);
   text-decoration: none;
-}
-
-body .landing-page .hero-cta {
-  border: 0;
-  background: var(--ds-accent-fill) var(--ds-accent-fill-grad);
-  color: var(--ds-on-accent-fill);
-}
-
-body .landing-page .hero-cta:hover {
-  background: var(--ds-accent-fill-hover) var(--ds-accent-fill-grad-hover);
-  color: var(--ds-on-accent-fill);
 }
 
 body .landing-page .hero-cta svg {
@@ -2728,40 +2717,125 @@ body .converter-page {
   background-repeat: no-repeat;
 }
 
-/* --- Gefüllte Goldflächen überall: dunkles Gold mit weißer Schrift --------- */
-.action-btn,
+/* --- Gefüllte Goldflächen überall: Hellgold (Tokens --btn-gold-*) --------------
+   Dunkel: Hellgold, Schrift #2a1a04. Hell: Hellgold, weiße Schrift mit 1-px-Kontur
+   #2a1a04 (Icons per drop-shadow), Rahmen #7a5218. Kontraste in designTokens.spec.js.
+   Abbrechen und Erneut versuchen (.cancel-btn/.retry-btn.action-btn) bleiben sekundär. */
+.hero-cta,
+.convert-btn.action-btn,
 .file-item.is-active .play-file-btn,
 .file-list-section .file-item.is-active .play-file-btn,
 .player-btn--primary,
 .skip-link {
-  background: var(--ds-accent-fill) var(--ds-accent-fill-grad);
-  color: var(--ds-on-accent-fill);
+  border: var(--ds-border-width) solid var(--btn-gold-border);
+  background-color: var(--btn-gold-fill);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
 }
 
-.action-btn:hover:not(:disabled),
+:is(.hero-cta, .convert-btn.action-btn, .player-btn--primary) svg,
+.file-item.is-active .play-file-btn svg {
+  filter: var(--btn-gold-icon-contour);
+}
+
+.hero-cta:hover,
+.convert-btn.action-btn:hover:not(:disabled),
 .file-item.is-active .play-file-btn:hover,
 .file-list-section .file-item.is-active .play-file-btn:hover,
 .player-btn--primary:hover:not(:disabled) {
-  background: var(--ds-accent-fill-hover) var(--ds-accent-fill-grad-hover);
-  color: var(--ds-on-accent-fill);
+  border-color: var(--btn-gold-border);
+  background-color: var(--btn-gold-fill);
+  background-image: var(--btn-gold-bg-hover);
+  color: var(--btn-gold-text);
 }
 
-/* Abbrechen und Erneut versuchen (.cancel-btn/.retry-btn.action-btn) behalten ihre
-   Flächen: ihre Selektoren sind spezifischer. */
+.hero-cta:active,
+.convert-btn.action-btn:active:not(:disabled),
+.file-item.is-active .play-file-btn:active,
+.player-btn--primary:active:not(:disabled) {
+  background-image: var(--btn-gold-bg-active);
+}
 
-/* Aktive Sprache in der Navigation wie im Playlist Generator: weiße Schrift.
+/* Fokus: 3-px-Ring mit Abstand (hell #0058a0, dunkel #f1deba), statt des Akzent-Rings */
+.hero-cta:focus-visible,
+.convert-btn.action-btn:focus-visible,
+.file-item.is-active .play-file-btn:focus-visible,
+.player-btn--primary:focus-visible,
+.skip-link:focus-visible {
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Gesperrt: flach, gestrichelter Rahmen, ohne Kontur. Während der Konvertierung
+   (.converting-pulse) bleibt der Button Gold. */
+.convert-btn.action-btn:disabled:not(.converting-pulse),
+.player-btn--primary:disabled {
+  border-style: dashed;
+  border-color: var(--btn-gold-disabled-border);
+  background-color: var(--btn-gold-disabled-bg);
+  background-image: none;
+  color: var(--btn-gold-disabled-text);
+  text-shadow: none;
+  opacity: 1;
+}
+
+.convert-btn.action-btn:disabled:not(.converting-pulse) svg,
+.player-btn--primary:disabled svg {
+  filter: none;
+}
+
+/* Touch-Ziele mindestens 44 px */
+.play-file-btn,
+.player-btn--primary {
+  width: 44px;
+  height: 44px;
+}
+
+.skip-link {
+  min-height: 44px;
+}
+
+/* Windows-Kontrastmodus: Systemfarben, Kontur aus, Rahmen sichtbar */
+@media (forced-colors: active) {
+  .hero-cta,
+  .convert-btn.action-btn,
+  .file-item.is-active .play-file-btn,
+  .player-btn--primary,
+  .skip-link {
+    border-color: ButtonText;
+    text-shadow: none;
+  }
+
+  :is(.hero-cta, .convert-btn.action-btn, .player-btn--primary) svg,
+  .file-item.is-active .play-file-btn svg {
+    filter: none;
+  }
+}
+
+/* Aktive Sprache in der Navigation: Hellgold wie die Buttons.
    Gleicher Präfix wie die Partial-Regel oben plus [data-lang], damit diese Regel gewinnt. */
 body
   > :not(#app):not(script):not(.cookie-banner):not(.cookie-consent):not([class*='cookie']):not([id*='cookie'])
   [data-lang].global-nav-lang-btn.active.active,
 body > :not(#app):not(script) .global-nav-lang-btn.active {
-  background-color: var(--ds-accent-fill) !important;
-  background-image: var(--ds-accent-fill-grad) !important;
-  color: var(--ds-on-accent-fill) !important;
+  border: var(--ds-border-width) solid var(--btn-gold-border) !important;
+  background-color: var(--btn-gold-fill) !important;
+  background-image: var(--btn-gold-bg) !important;
+  color: var(--btn-gold-text) !important;
+  text-shadow: var(--btn-gold-contour) !important;
 }
 
 body > :not(#app):not(script) .global-nav-lang-btn.active:hover {
-  background-image: var(--ds-accent-fill-grad-hover) !important;
+  background-image: var(--btn-gold-bg-hover) !important;
+}
+
+@media (forced-colors: active) {
+  body > :not(#app):not(script) .global-nav-lang-btn.active {
+    border-color: ButtonText !important;
+    text-shadow: none !important;
+  }
 }
 
 @media (max-width: 760px) {

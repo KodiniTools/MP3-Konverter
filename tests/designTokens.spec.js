@@ -23,10 +23,18 @@ const pgTokensCss = readFileSync(join(SRC, 'design-system/tokens-playlist-genera
 const pgRootBlock = parseBlock(pgTokensCss, ':root', 'tokens-playlist-generator.css')
 const PG_TOKENS = [
   '--ds-accent-fill',
-  '--ds-accent-fill-hover',
-  '--ds-on-accent-fill',
-  '--ds-accent-fill-grad',
-  '--ds-accent-fill-grad-hover',
+  '--btn-gold-fill',
+  '--btn-gold-bg',
+  '--btn-gold-bg-hover',
+  '--btn-gold-bg-active',
+  '--btn-gold-text',
+  '--btn-gold-contour',
+  '--btn-gold-icon-contour',
+  '--btn-gold-border',
+  '--btn-gold-focus',
+  '--btn-gold-disabled-bg',
+  '--btn-gold-disabled-text',
+  '--btn-gold-disabled-border',
   '--ds-heading-accent',
   '--ds-app-glow',
   '--ds-landing-glow',
@@ -94,17 +102,19 @@ describe('main.scss auf Tokens v2', () => {
     }
   })
 
-  it('Landingpage-Button und gefüllte Goldflächen wie im Playlist Generator (dunkles Gold, weiße Schrift)', () => {
-    expect(pgRootBlock['--ds-accent-fill']).toBe('#8f6320')
-    expect(pgRootBlock['--ds-on-accent-fill']).toBe('#ffffff')
-    expect(styles).toMatch(/body \.landing-page \.hero-cta \{[^}]*background: var\(--ds-accent-fill\) var\(--ds-accent-fill-grad\);[^}]*color: var\(--ds-on-accent-fill\);/)
-    expect(styles).toMatch(/\.action-btn,[^{]*\.player-btn--primary,[^{]*\{[^}]*background: var\(--ds-accent-fill\) var\(--ds-accent-fill-grad\);/)
-    expect(styles).toMatch(/\.global-nav-lang-btn\.active \{[^}]*background-image: var\(--ds-accent-fill-grad\) !important;/)
+  it('Gefüllte Buttons hellgold: Landing-Button, Konvertieren, Abspielen, Player, Skip-Link, aktive Sprache', () => {
+    expect(styles).toMatch(
+      /\.hero-cta,\s*\.convert-btn\.action-btn,[^{]*\.player-btn--primary,\s*\.skip-link \{[^}]*background-image: var\(--btn-gold-bg\);[^}]*color: var\(--btn-gold-text\);[^}]*text-shadow: var\(--btn-gold-contour\);/
+    )
+    expect(styles).toMatch(/\.global-nav-lang-btn\.active \{[^}]*background-image: var\(--btn-gold-bg\) !important;[^}]*text-shadow: var\(--btn-gold-contour\) !important;/)
+    expect(styles).toMatch(/\.skip-link:focus-visible \{\s*outline: 3px solid var\(--btn-gold-focus\);\s*outline-offset: 3px;/)
+    expect(styles).toMatch(/@media \(forced-colors: active\) \{[^@]*text-shadow: none;/)
+    expect(stylesNoComments).not.toMatch(/--ds-accent-fill-grad|--ds-on-accent-fill/)
     expect(styles).toMatch(/html body \.landing-page \*[^{]*\{[^}]*font-weight: var\(--ds-weight-regular\);/)
     expect(styles).toMatch(/body \.landing-page \{[^}]*background-image: var\(--ds-landing-glow\);/)
   })
 
-  it('Button-Verlauf: jeder Stopp erreicht mit weißer Schrift WCAG AA, Kontrast-Themes bleiben flach', () => {
+  describe('Hellgold-Kontraste (WCAG 2.2)', () => {
     const lum = (hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => {
         const c = parseInt(hex.slice(i, i + 2), 16) / 255
@@ -112,17 +122,62 @@ describe('main.scss auf Tokens v2', () => {
       })
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
-    for (const selector of [':root', '.light-theme']) {
-      const block = parseBlock(pgTokensCss, selector, 'tokens-playlist-generator.css')
-      for (const token of ['--ds-accent-fill-grad', '--ds-accent-fill-grad-hover']) {
-        const stops = block[token].match(/#[0-9a-f]{6}/gi) ?? []
-        expect(stops).toHaveLength(3)
-        for (const stop of stops) expect(1.05 / (lum(stop) + 0.05)).toBeGreaterThanOrEqual(4.5)
-      }
+    const ratio = (a, b) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
     }
-    const contrast = parseBlock(pgTokensCss, ":root[data-theme='contrast-dark']", 'tokens-playlist-generator.css')
-    expect(contrast['--ds-accent-fill-grad']).toBe('none')
-    expect(contrast['--ds-accent-fill-grad-hover']).toBe('none')
+    const INK = '#2a1a04'
+    const stops = (block, token) => block[token].match(/#[0-9a-f]{6}/gi) ?? []
+    const dark = pgRootBlock
+    const light = parseBlock(pgTokensCss, '.light-theme', 'tokens-playlist-generator.css')
+    const lightSurfaces = ['#f6f5f1', '#ffffff']
+    const darkSurfaces = ['#0a1324', '#111d33']
+
+    it('dunkel: Schrift #2a1a04 erreicht auf jeder Goldstufe (Ruhe, Hover, Gedrückt) mindestens 6,8:1', () => {
+      expect(dark['--btn-gold-text']).toBe(INK)
+      expect(dark['--btn-gold-contour']).toBe('none')
+      for (const token of ['--btn-gold-bg', '--btn-gold-bg-hover', '--btn-gold-bg-active']) {
+        expect(stops(dark, token)).toHaveLength(3)
+        for (const stop of stops(dark, token)) expect(ratio(INK, stop), `${token} ${stop}`).toBeGreaterThanOrEqual(6.8)
+      }
+    })
+
+    it('hell: weiße Schrift mit geschlossener 1-px-Kontur #2a1a04; Kontur gegen Gold ≥ 6,8:1, Weiß gegen Kontur 16,8:1', () => {
+      expect(light['--btn-gold-text']).toBe('#ffffff')
+      const shadows = light['--btn-gold-contour'].split(',').map((part) => part.trim())
+      expect(shadows).toHaveLength(8)
+      for (const shadow of shadows) expect(shadow).toMatch(/^-?(?:1px|0) -?(?:1px|0) 0 #2a1a04$/)
+      expect(light['--btn-gold-icon-contour'].match(/drop-shadow\([^)]*#2a1a04\)/g)).toHaveLength(4)
+      for (const token of ['--btn-gold-bg', '--btn-gold-bg-hover', '--btn-gold-bg-active']) {
+        expect(stops(light, token)).toHaveLength(3)
+        for (const stop of stops(light, token)) expect(ratio(INK, stop), `${token} ${stop}`).toBeGreaterThanOrEqual(6.8)
+      }
+      expect(ratio('#ffffff', INK)).toBeGreaterThanOrEqual(16.8)
+    })
+
+    it('Rahmen hebt die Fläche ab (WCAG 1.4.11): hell #7a5218 ≥ 6,3:1, dunkel Gold gegen Navy ≥ 3:1', () => {
+      expect(light['--btn-gold-border']).toBe('#7a5218')
+      for (const page of lightSurfaces) expect(ratio(light['--btn-gold-border'], page)).toBeGreaterThanOrEqual(6.3)
+      for (const page of darkSurfaces) expect(ratio(dark['--btn-gold-border'], page)).toBeGreaterThanOrEqual(3)
+    })
+
+    it('Fokusring erreicht gegen die Seite mindestens 3:1', () => {
+      for (const page of lightSurfaces) expect(ratio(light['--btn-gold-focus'], page)).toBeGreaterThanOrEqual(3)
+      for (const page of darkSurfaces) expect(ratio(dark['--btn-gold-focus'], page)).toBeGreaterThanOrEqual(3)
+    })
+
+    it('Gesperrt bleibt lesbar (freiwillig 4,5:1)', () => {
+      for (const block of [light, dark]) {
+        expect(ratio(block['--btn-gold-disabled-text'], block['--btn-gold-disabled-bg'])).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+
+    it('Kontrast-Themes bleiben flach, ohne Kontur', () => {
+      const contrast = parseBlock(pgTokensCss, ":root[data-theme='contrast-dark']", 'tokens-playlist-generator.css')
+      for (const token of ['--btn-gold-bg', '--btn-gold-bg-hover', '--btn-gold-bg-active', '--btn-gold-contour', '--btn-gold-icon-contour']) {
+        expect(contrast[token], token).toBe('none')
+      }
+    })
   })
 
   it('nutzt keine Verläufe, keine Unschärfe, kein color-mix und keine eigenen Schatten', () => {
