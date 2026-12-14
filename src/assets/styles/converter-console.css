@@ -29,7 +29,6 @@
   --eq-knob-gold: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
   --eq-knob-gold-side: linear-gradient(90deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
   --eq-knob-border: #7a5218;
-  --eq-on-knob: #2a1a04;
   --eq-rail-dark: #101318;
   --eq-rail-blue: #2f8ae8;
   --eq-plate-text: #1b2230;
@@ -58,7 +57,6 @@
     repeating-linear-gradient(90deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 11.11%),
     repeating-linear-gradient(0deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 25%);
   --eq-knob-border: #6b4712;
-  --eq-on-knob: #1c1102;
   --eq-rail-dark: #5a6373;
   --eq-rail-blue: #0f5aa8;
   --eq-plate-text: #14213a;
@@ -87,7 +85,6 @@
   --eq-knob-gold: #ffd27a;
   --eq-knob-gold-side: #ffd27a;
   --eq-knob-border: #ffffff;
-  --eq-on-knob: #000000;
   --eq-rail-dark: #3a3a3a;
   --eq-rail-blue: #7cc4ff;
   --eq-plate-text: #ffffff;
@@ -565,17 +562,20 @@
   box-shadow: none;
 }
 
-/* ---------- Konvertieren: goldener Reglerknopf ---------- */
+/* ---------- Konvertieren: Hellgold-Button (Tokens --btn-gold-* aus
+   tokens-playlist-generator.css, Zustände wie in main.scss) ---------- */
 .converter-page.eq-look .eq-console .action-section {
   margin: 0;
 }
 
 .converter-page.eq-look .eq-console .convert-btn.action-btn {
   min-height: 50px;
-  border: 1px solid var(--eq-knob-border);
+  border: 1px solid var(--btn-gold-border);
   border-radius: 12px;
-  background: var(--eq-knob-gold);
-  color: var(--eq-on-knob);
+  background-color: var(--btn-gold-fill);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
   box-shadow:
     0 3px 6px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -583,14 +583,29 @@
 }
 
 .converter-page.eq-look .eq-console .convert-btn.action-btn:hover:not(:disabled) {
-  background: var(--eq-knob-gold);
-  color: var(--eq-on-knob);
-  filter: brightness(1.06);
+  background-image: var(--btn-gold-bg-hover);
+  color: var(--btn-gold-text);
+}
+
+.converter-page.eq-look .eq-console .convert-btn.action-btn:active:not(:disabled) {
+  background-image: var(--btn-gold-bg-active);
+  box-shadow: inset 0 2px 4px rgba(42, 26, 4, 0.28);
+}
+
+.converter-page.eq-look .eq-console .convert-btn.action-btn:focus-visible {
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
 }
 
 .converter-page.eq-look .eq-console .convert-btn.action-btn:disabled:not(.converting-pulse) {
-  opacity: 0.5;
-  filter: grayscale(0.5);
+  border-style: dashed;
+  border-color: var(--btn-gold-disabled-border);
+  background-color: var(--btn-gold-disabled-bg);
+  background-image: none;
+  color: var(--btn-gold-disabled-text);
+  text-shadow: none;
+  box-shadow: none;
+  opacity: 1;
 }
 
 /* ---------- Fortschritt als LED-Kette ---------- */
@@ -709,11 +724,29 @@
   color: var(--eq-console-text);
 }
 
-.converter-page.eq-look .player-sticky-bar .player-btn--primary,
+.converter-page.eq-look .player-sticky-bar .player-btn--primary {
+  border-color: var(--btn-gold-border);
+  background-color: var(--btn-gold-fill);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+}
+
 .converter-page.eq-look .player-sticky-bar .player-btn--primary:hover:not(:disabled) {
-  border-color: var(--eq-knob-border);
-  background: var(--eq-knob-gold);
-  color: var(--eq-on-knob);
+  border-color: var(--btn-gold-border);
+  background-color: var(--btn-gold-fill);
+  background-image: var(--btn-gold-bg-hover);
+  color: var(--btn-gold-text);
+}
+
+.converter-page.eq-look .player-sticky-bar .player-btn--primary:active:not(:disabled) {
+  background-image: var(--btn-gold-bg-active);
+}
+
+@media (forced-colors: active) {
+  .converter-page.eq-look .eq-console .convert-btn.action-btn {
+    border-color: ButtonText;
+    text-shadow: none;
+  }
 }
 
 #app .converter-page.eq-look .player-sticky-bar input[type='range'] {
@@ -814,7 +847,8 @@
 :root[data-theme='light'] .converter-page.eq-look .eq-console .kbd {
   background: #ffffff;
 }
-:root[data-theme='light'] .converter-page.eq-look .eq-console .convert-btn.action-btn {
+:root[data-theme='light'] .converter-page.eq-look .eq-console .convert-btn.action-btn:not(:active):not(:disabled),
+:root[data-theme='light'] .converter-page.eq-look .eq-console .convert-btn.action-btn.converting-pulse {
   box-shadow: 0 2px 4px rgba(20, 33, 58, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 :root[data-theme='light'] .converter-page.eq-look .eq-console .progress-bar-container {

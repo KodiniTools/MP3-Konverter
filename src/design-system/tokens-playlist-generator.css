@@ -7,24 +7,34 @@
    hat und die der Collage Maker noch nicht kennt. Werte 1:1 übernommen, damit
    Landingpage, Buttons und Hintergrund pixelgleich zum Playlist Generator sind.
 
-   Abweichung im Namen: Der Playlist Generator setzt --ds-on-accent global auf
-   Weiß. Hier heißt die Schriftfarbe auf --ds-accent-fill --ds-on-accent-fill,
-   damit --ds-on-accent aus tokens-v2.css unverändert bleibt.
+   Gefüllte Buttons nutzen die --btn-gold-* Tokens (Hellgold), nicht --ds-accent,
+   damit --ds-accent und --ds-on-accent aus tokens-v2.css unverändert bleiben.
 
    Kontrast-Themes (tokens-contrast.css): Füllung und Schrift folgen den
-   Kontrast-Akzenten, Verläufe entfallen.
+   Kontrast-Akzenten, Verläufe und Kontur entfallen.
    ========================================================================== */
 
-/* Button-Verlauf (Equalizer-19-Muster): --ds-accent-fill-grad(-hover) liegt über
-   --ds-accent-fill; jeder Stopp erreicht mit Weiß mindestens 4,5:1. */
+/* Gefüllte Buttons: Hellgold (Vorgabe 14.12.2026, Stufen wie Alarmtool #119 und
+   Kodinitools-Home #568, Namen --btn-gold-*). Hell und Dunkel haben eigene Stufen; die
+   Verläufe stehen in jedem Block, weil .light-theme am body sitzt. Kontraste in
+   tests/designTokens.spec.js. --ds-accent-fill bleibt nur für die Unternavigation. */
 
 /* === Dunkel (Standard auf :root) === */
 :root {
   --ds-accent-fill: #8f6320;
-  --ds-accent-fill-hover: #9a6b24;
-  --ds-on-accent-fill: #ffffff;
-  --ds-accent-fill-grad: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --ds-accent-fill-grad-hover: linear-gradient(180deg, #8c5f1f 0%, #6a4614 45%, #402908 100%);
+  /* Hellgold-Buttons, dunkel: Schrift #2a1a04 ohne Kontur */
+  --btn-gold-fill: #e3c798;
+  --btn-gold-bg: linear-gradient(180deg, #f1deba 0%, #e3c798 45%, #d3ab6f 100%);
+  --btn-gold-bg-hover: linear-gradient(180deg, #e6cca0 0%, #d8b37a 45%, #cc9e5c 100%);
+  --btn-gold-bg-active: linear-gradient(180deg, #d8b37a 0%, #d0a464 50%, #cc9e5c 100%);
+  --btn-gold-text: #2a1a04;
+  --btn-gold-contour: none;
+  --btn-gold-icon-contour: none;
+  --btn-gold-border: #d3ab6f;
+  --btn-gold-focus: #f1deba;
+  --btn-gold-disabled-bg: #3a3324;
+  --btn-gold-disabled-text: #cbbd9c;
+  --btn-gold-disabled-border: #6f6045;
   --ds-heading-accent: #69d7e9;
   --ds-app-glow:
     radial-gradient(ellipse 72% 38% at 82% 4%, rgba(37, 105, 157, 0.13), transparent 75%),
@@ -52,10 +62,24 @@
 .light-theme,
 :root[data-theme='light'] {
   --ds-accent-fill: #8f6320;
-  --ds-accent-fill-hover: #7d561c;
-  --ds-on-accent-fill: #ffffff;
-  --ds-accent-fill-grad: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --ds-accent-fill-grad-hover: linear-gradient(180deg, #8c5f1f 0%, #6a4614 45%, #402908 100%);
+  /* Hellgold-Buttons, hell: weiße Schrift mit geschlossener 1-px-Kontur #2a1a04 (8 × text-shadow,
+     Icons per drop-shadow), Rahmen #7a5218 */
+  --btn-gold-fill: #ecd6ae;
+  --btn-gold-bg: linear-gradient(180deg, #f7e8c9 0%, #ecd6ae 45%, #dcba85 100%);
+  --btn-gold-bg-hover: linear-gradient(180deg, #efdcb6 0%, #e0c290 45%, #d2a96b 100%);
+  --btn-gold-bg-active: linear-gradient(180deg, #e0c290 0%, #d2a96b 50%, #cc9e5c 100%);
+  --btn-gold-text: #ffffff;
+  --btn-gold-contour:
+    1px 0 0 #2a1a04, -1px 0 0 #2a1a04, 0 1px 0 #2a1a04, 0 -1px 0 #2a1a04,
+    1px 1px 0 #2a1a04, -1px 1px 0 #2a1a04, 1px -1px 0 #2a1a04, -1px -1px 0 #2a1a04;
+  --btn-gold-icon-contour:
+    drop-shadow(1px 0 0 #2a1a04) drop-shadow(-1px 0 0 #2a1a04)
+    drop-shadow(0 1px 0 #2a1a04) drop-shadow(0 -1px 0 #2a1a04);
+  --btn-gold-border: #7a5218;
+  --btn-gold-focus: #0058a0;
+  --btn-gold-disabled-bg: #ece4d0;
+  --btn-gold-disabled-text: #5c4a2c;
+  --btn-gold-disabled-border: #8a7a5c;
   --ds-heading-accent: #086a80;
   --ds-app-glow:
     radial-gradient(ellipse 72% 38% at 82% 4%, rgba(54, 135, 183, 0.075), transparent 75%),
@@ -83,10 +107,18 @@
 :root[data-theme='contrast-light'] .light-theme,
 :root[data-theme='contrast-dark'] {
   --ds-accent-fill: var(--ds-accent);
-  --ds-accent-fill-hover: var(--ds-accent-hover);
-  --ds-on-accent-fill: var(--ds-on-accent);
-  --ds-accent-fill-grad: none;
-  --ds-accent-fill-grad-hover: none;
+  --btn-gold-fill: var(--ds-accent);
+  --btn-gold-bg: none;
+  --btn-gold-bg-hover: none;
+  --btn-gold-bg-active: none;
+  --btn-gold-text: var(--ds-on-accent);
+  --btn-gold-contour: none;
+  --btn-gold-icon-contour: none;
+  --btn-gold-border: var(--ds-text);
+  --btn-gold-focus: var(--ds-text);
+  --btn-gold-disabled-bg: var(--ds-surface-2);
+  --btn-gold-disabled-text: var(--ds-text-2);
+  --btn-gold-disabled-border: var(--ds-border-strong);
   --ds-heading-accent: var(--ds-link);
   --ds-app-glow: none;
   --ds-landing-glow: none;

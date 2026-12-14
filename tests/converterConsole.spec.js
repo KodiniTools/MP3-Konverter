@@ -115,10 +115,10 @@ describe('Heller Modus: helle Konsole mit WCAG-AA-Kontrasten', () => {
     expect(worst(light[text], ...surfaces)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('Schrift auf dem goldenen Knopf erreicht 4,5:1 (dunkelster Stopp im Textbereich)', () => {
-    const base = parseBlock(css, '.converter-page.eq-look', 'converter-console.css')
-    const gold = base['--eq-knob-gold'].match(/#[0-9a-f]{6}\b/gi)
-    for (const stop of gold) expect(contrast(light['--eq-on-knob'], stop), stop).toBeGreaterThanOrEqual(4.5)
+  it('Konvertieren und Player-Play nutzen die Hellgold-Tokens, nicht den Reglerknopf', () => {
+    expect(cssNoComments).toMatch(/\.eq-console \.convert-btn\.action-btn \{[^}]*background-image: var\(--btn-gold-bg\);[^}]*color: var\(--btn-gold-text\);[^}]*text-shadow: var\(--btn-gold-contour\);/)
+    expect(cssNoComments).toMatch(/\.player-btn--primary \{[^}]*background-image: var\(--btn-gold-bg\);[^}]*color: var\(--btn-gold-text\);/)
+    expect(cssNoComments).not.toMatch(/--eq-on-knob/)
   })
 
   it.each([
