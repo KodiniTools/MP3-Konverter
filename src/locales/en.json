@@ -12,17 +12,17 @@
     "app": "App"
   },
   "hero": {
-    "titleLead": "Online MP3 Converter –",
-    "titleAccent": "simple & fast",
-    "subtitle": "Convert WAV, FLAC, OGG, M4A and other supported audio formats to MP3 right here, without signing up.",
-    "trustBadge1": "100% Secure",
-    "trustBadge2": "Lightning Fast",
-    "trustBadge3": "Free",
-    "trustBadge4": "GDPR Compliant",
+    "titleLead": "MP3 Converter –",
+    "titleAccent": "convert audio files online to MP3 or AAC",
+    "subtitle": "Processing runs GDPR-compliant on our server in Germany, free of charge and without sign-up.",
+    "trustBadge1": "MP3 & AAC (.m4a)",
+    "trustBadge2": "128–320 kbps",
+    "trustBadge3": "Up to 100 MB per file",
+    "trustBadge4": "Server in Germany",
     "eyebrow": "KODINITOOLS · AUDIO TOOLS",
-    "cta": "Convert audio files now",
+    "cta": "Convert your files now",
     "learnMore": "Learn more",
-    "lead": "Convert audio files. No sign-up.",
+    "lead": "Convert WAV, FLAC, OGG, M4A, AAC and WMA to MP3 or AAC (.m4a) at 128 to 320 kbps – keeping title, artist and album cover.",
     "imageAlt": "Recording studio with mixing console, monitor and headphones: WAV, FLAC, M4A and OGG audio files become MP3"
   },
   "converter": {
@@ -124,102 +124,91 @@
     }
   },
   "features": {
-    "title": "Why choose our MP3 Converter?",
-    "speed": {
-      "title": "Lightning Fast Conversion",
-      "desc": "State-of-the-art web technology for maximum speed"
+    "title": "What the MP3 Converter does for you",
+    "eyebrow": "FEATURES",
+    "subtitle": "The technical facts at a glance – no installation and no account.",
+    "output": {
+      "title": "MP3 & AAC (.m4a) output",
+      "desc": "Convert MP3, WAV, FLAC, OGG, M4A, AAC and WMA to either MP3 or AAC (.m4a)."
     },
-    "security": {
-      "title": "Maximum Security",
-      "desc": "Your files are securely processed on German GDPR-compliant servers and automatically deleted afterwards"
+    "bitrates": {
+      "title": "Four bitrates (128–320 kbps)",
+      "desc": "Choose 128, 192, 256 or 320 kbps to suit speech, music or archiving."
     },
-    "free": {
-      "title": "Completely Free",
-      "desc": "No hidden costs, no registration required"
+    "metadata": {
+      "title": "Metadata & cover are kept",
+      "desc": "When exporting to MP3, title, artist and album cover are carried over (title and artist for AAC)."
     },
-    "privacy": {
-      "title": "GDPR Compliant",
-      "desc": "Full compliance with European data protection regulations"
+    "batch": {
+      "title": "Batch processing up to 100 MB per file",
+      "desc": "Add as many files as you like at once – they are processed one after another."
     },
-    "formats": {
-      "title": "Multiple Formats",
-      "desc": "Supports all common audio formats for maximum flexibility"
-    },
-    "responsive": {
-      "title": "Available Everywhere",
-      "desc": "Works perfectly on desktop, tablet and smartphone"
-    },
-    "eyebrow": "BENEFITS",
-    "subtitle": "Everything you need for clean MP3 files, with no installation and no account."
+    "server": {
+      "title": "German server & automatic deletion",
+      "desc": "Conversion runs GDPR-compliant on our server in Germany. Originals are deleted right after conversion, results after 60 minutes at the latest."
+    }
   },
   "howItWorks": {
     "eyebrow": "HOW IT WORKS",
     "title": "Three steps to MP3",
-    "subtitle": "A clear workflow with the most important settings in one place.",
+    "subtitle": "Three steps are all you need – every setting is in one place.",
     "select": {
       "title": "Select files",
-      "desc": "Add one or more audio files – by click, drag & drop or from the clipboard."
+      "desc": "Add one or more audio files – by click, drag & drop or from the clipboard with Ctrl+V."
     },
     "configure": {
       "title": "Configure output",
-      "desc": "Choose the format and the audio quality you want."
+      "desc": "Choose MP3 or AAC (.m4a) and a bitrate between 128 and 320 kbps."
     },
     "download": {
       "title": "Save the result",
-      "desc": "Download the finished files after conversion."
+      "desc": "Save the finished files to your device after conversion."
     }
   },
   "tools": {
-    "title": "Discover Our Other Tools",
-    "tool1": {
-      "icon": "🎧",
-      "title": "Playlist Generator",
-      "desc": "Create playlists (M3U, PLS, XSPF) from your own music files."
-    },
-    "tool2": {
-      "icon": "🎶",
-      "title": "Audio Visualizer",
-      "desc": "Experience your music visually with stunning real-time animations and effects."
-    },
-    "tool3": {
-      "icon": "🖼️",
-      "title": "Batch Image Editor",
-      "desc": "Edit multiple images at once – resize, crop, and apply effects with ease."
-    },
     "eyebrow": "MORE FROM KODINITOOLS",
-    "subtitle": "More free tools for audio and images."
+    "title": "KodiniTools for your workflow",
+    "subtitle": "Free audio tools for the next steps with your MP3 files.",
+    "normalizer": {
+      "title": "Audio Normalizer",
+      "desc": "Match the loudness of your finished MP3 files by LUFS before you play or publish them."
+    },
+    "cutter": {
+      "title": "Audio Cutter",
+      "desc": "Trim pauses, intro or outro of your audio files to the millisecond in your browser."
+    },
+    "playlist": {
+      "title": "Playlist Generator",
+      "desc": "Create an M3U, XSPF or JSON playlist straight from your converted MP3 files."
+    }
   },
   "faq": {
     "title": "Frequently Asked Questions",
     "q1": {
-      "question": "How does the conversion work?",
-      "answer": "Your files are uploaded to the KodiniTools server and converted there. The uploaded file is deleted right after the conversion. The result is deleted as soon as you save or discard it or leave the page, at the latest after 60 minutes."
+      "question": "How does the conversion work and when are my files deleted?",
+      "answer": "Your files are uploaded to our server in Germany and converted there. The original file is deleted right after the conversion. The result is deleted as soon as you save or discard it or leave the page, at the latest after 60 minutes."
     },
     "q2": {
       "question": "Which formats are supported?",
-      "answer": "Input formats include MP3, WAV, FLAC, OGG, M4A, AAC and WMA. The output is either MP3 or AAC (.m4a file) at 128, 192, 256 or 320 kbps."
+      "answer": "You can upload MP3, WAV, FLAC, OGG, M4A, AAC, WMA and more. The output is either MP3 or AAC (.m4a file) at 128, 192, 256 or 320 kbps."
     },
     "q3": {
       "question": "Are there file size limits?",
-      "answer": "Yes. Files of up to 100 MB each are possible; larger files are rejected when you add them. The number of files is not limited; they are converted one after another."
+      "answer": "Yes. Files of up to 100 MB each are possible; larger files are rejected when you add them. You can add as many files as you like; they are converted one after another."
     },
     "q4": {
       "question": "Is it really free to use?",
-      "answer": "Yes, our MP3 converter is completely free. There are no hidden costs or premium features."
+      "answer": "Yes, the MP3 Converter is completely free. There are no hidden costs, no premium features and you don't need an account."
     },
     "q5": {
-      "question": "Are my files stored?",
-      "answer": "Only temporarily. The uploaded file is deleted right after the conversion. The result stays on the server until you save or discard it or leave the page, at most 60 minutes."
-    },
-    "q6": {
       "question": "MP3 or AAC – which should I choose?",
       "answer": "MP3 plays on practically every device and keeps title, artist and cover. AAC (.m4a) usually sounds slightly better at the same bitrate and keeps title and artist, but no cover."
     },
-    "q7": {
+    "q6": {
       "question": "Which bitrate is right?",
-      "answer": "128 kbps is enough for speech, podcasts and audiobooks (about 1 MB per minute). 192 kbps is a good default for music, 256 or 320 kbps for high quality. A higher bitrate than the source does not improve the sound."
+      "answer": "128 kbps is enough for speech, podcasts and audiobooks (about 1 MB per minute). 192 kbps is a good default for music, 256 or 320 kbps for high quality. A higher bitrate than your source does not improve the sound."
     },
-    "q8": {
+    "q7": {
       "question": "Where do I find the finished files?",
       "answer": "Under “Converted Files”, click “Save” for each file. In Chrome and Edge on a computer you choose folder and name yourself; in other browsers the file goes to your downloads folder."
     },
@@ -228,7 +217,7 @@
   },
   "cta": {
     "title": "Ready to convert your audio files?",
-    "text": "Get started with the free KodiniTools MP3 Converter – no registration needed.",
+    "text": "Get started with the free KodiniTools MP3 Converter – no sign-up needed.",
     "button": "Open MP3 Converter"
   }
 }

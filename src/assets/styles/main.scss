@@ -439,12 +439,6 @@ body
   color: var(--ds-text-2);
 }
 
-.trust-badge svg {
-  width: var(--ds-icon-sm);
-  height: var(--ds-icon-sm);
-  flex-shrink: 0;
-}
-
 /* === Konverter-Karte (wie UiPanel: Fläche 1, Hairline, radius-lg, kein Schatten) === */
 .converter-section {
   max-width: 760px;
@@ -1254,29 +1248,6 @@ body.player-active {
   text-align: center;
 }
 
-.feature-icon,
-.tool-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--ds-control-lg);
-  height: var(--ds-control-lg);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-2);
-  color: var(--ds-text-2);
-}
-
-.feature-icon {
-  margin-bottom: var(--ds-space-1);
-}
-
-.feature-icon svg,
-.tool-icon svg {
-  width: var(--ds-icon-md);
-  height: var(--ds-icon-md);
-}
-
 .feature-card h3 {
   margin: 0;
   font-size: var(--ds-text-lg);
@@ -1703,10 +1674,6 @@ body.player-active {
   font-size: var(--ds-text-sm);
 }
 
-.trust-badge svg {
-  color: var(--ds-link);
-}
-
 /* --- Workspace-Karte ------------------------------------------------------ */
 .converter-section {
   max-width: 920px;
@@ -2116,18 +2083,6 @@ body.player-active {
   text-align: left;
 }
 
-.feature-icon,
-.tool-icon {
-  width: var(--ds-space-12);
-  height: var(--ds-space-12);
-  border: var(--ds-border-width) solid var(--ds-border);
-  color: var(--ds-link);
-}
-
-.feature-icon {
-  margin-bottom: var(--ds-space-2);
-}
-
 .feature-card h3 {
   font-size: var(--ds-text-xl);
 }
@@ -2345,32 +2300,12 @@ body.player-active {
   padding: var(--ds-space-8) var(--ds-space-6);
 }
 
+/* Schrittnummer steht im Fluss über dem Titel (keine Icons mehr) */
 .step-number {
-  position: absolute;
-  top: var(--ds-space-6);
-  right: var(--ds-space-6);
   color: var(--ds-text-3);
   font-size: var(--ds-text-sm);
   font-weight: var(--ds-weight-bold);
   letter-spacing: 0.08em;
-}
-
-.step-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ds-space-12);
-  height: var(--ds-space-12);
-  margin-bottom: var(--ds-space-2);
-  border: var(--ds-border-width) solid var(--ds-border);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-2);
-  color: var(--ds-link);
-}
-
-.step-icon svg {
-  width: var(--ds-icon-md);
-  height: var(--ds-icon-md);
 }
 
 .step-card h3 {
@@ -2527,7 +2462,7 @@ body .landing-page .hero-eyebrow {
 body .landing-page .hero--landing h1 {
   max-width: none;
   margin: 0 0 var(--ds-space-3);
-  font-size: clamp(2.25rem, 5.25vw, 4.5rem);
+  font-size: clamp(2rem, 3.75vw, 3.25rem);
   line-height: 1.05;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
@@ -2656,16 +2591,6 @@ body .landing-page :is(.feature-card, .step-card, .tool-card, .faq-item):hover {
   border-color: var(--ds-border-strong);
 }
 
-body .landing-page :is(.feature-icon, .step-icon, .tool-icon) {
-  width: var(--ds-control-lg);
-  height: var(--ds-control-lg);
-  margin-bottom: var(--ds-space-1);
-  border: 0;
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-2);
-  color: var(--ds-heading-accent);
-}
-
 body .landing-page :is(.feature-card, .step-card, .tool-card) h3 {
   font-size: var(--ds-text-lg);
   line-height: var(--ds-leading-tight);
@@ -2674,11 +2599,6 @@ body .landing-page :is(.feature-card, .step-card, .tool-card) h3 {
 body .landing-page :is(.feature-card, .step-card, .tool-card) p {
   font-size: var(--ds-text-md);
   line-height: var(--ds-leading);
-}
-
-body .landing-page .step-number {
-  top: var(--ds-space-5);
-  right: var(--ds-space-5);
 }
 
 body .landing-page .faq-item {

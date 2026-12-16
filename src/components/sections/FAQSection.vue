@@ -35,16 +35,8 @@ import { ref } from 'vue'
 // Natives Akkordeon: <details>/<summary> bringt Tastatur und aria-expanded mit; höchstens ein Eintrag ist offen
 const activeIndex = ref(null)
 
-const faqs = [
-  { key: 'q1' },
-  { key: 'q2' },
-  { key: 'q3' },
-  { key: 'q4' },
-  { key: 'q5' },
-  { key: 'q6' },
-  { key: 'q7' },
-  { key: 'q8' }
-]
+// q1 fasst Ablauf und Löschfristen zusammen (früher q1 und q5)
+const faqs = Array.from({ length: 7 }, (_, index) => ({ key: `q${index + 1}` }))
 
 function onToggle(index, event) {
   if (event.target.open) {
