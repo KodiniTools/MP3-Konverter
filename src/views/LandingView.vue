@@ -4,9 +4,9 @@
     <HeroSection />
     <FeaturesSection />
     <HowItWorksSection />
-    <OtherToolsSection />
     <FAQSection />
     <CtaSection />
+    <OtherToolsSection />
   </main>
 </template>
 

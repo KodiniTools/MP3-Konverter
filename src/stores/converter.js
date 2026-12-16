@@ -115,11 +115,11 @@ export const useConverterStore = defineStore('converter', () => {
     try {
       if ('Notification' in window) {
         if (Notification.permission === 'granted') {
-          new Notification(title, { body, icon: '🎵' })
+          new Notification(title, { body })
         } else if (Notification.permission !== 'denied') {
           const permission = await Notification.requestPermission()
           if (permission === 'granted') {
-            new Notification(title, { body, icon: '🎵' })
+            new Notification(title, { body })
           }
         }
       }
@@ -295,7 +295,7 @@ export const useConverterStore = defineStore('converter', () => {
           filesCompleted.value++
         } catch (error) {
           if (signal.aborted || (error && error.name === 'AbortError')) throw error
-          console.error(`❌ Fehler bei ${file.name}:`, error)
+          console.error(`Fehler bei ${file.name}:`, error)
           fileErrors.value.set(file, error.code || 'generic')
           failed.push(file)
         } finally {
@@ -345,7 +345,7 @@ export const useConverterStore = defineStore('converter', () => {
       if (signal.aborted || (error && error.name === 'AbortError')) {
         handleCancelled()
       } else {
-        console.error('❌ Konvertierungsfehler:', error)
+        console.error('Konvertierungsfehler:', error)
         updateStatus(t('converter.status.conversionError', { message: t('converter.status.unknownError') }), 'error')
         showRetry.value = true
       }

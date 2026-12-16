@@ -31,4 +31,4 @@ router.afterEach((to) => {
 // Mount App
 app.mount('#app')
 
-console.log('🎵 MP3 Konverter Vue App gestartet')
+console.log('MP3 Konverter Vue App gestartet')
