@@ -27,26 +27,54 @@
         </div>
       </div>
 
-      <!-- Bild der Landingpage im Format 16:9: Tonstudio mit Mischpult, MP3-Note und Formatkarten (WebP in zwei Breiten) -->
+      <!-- Video der Landingpage im Format 16:9 (ohne Ton, Schleife); das bisherige Bild dient als Vorschaubild und Fallback -->
       <figure class="hero-media">
-        <img
-          :src="heroImage1536"
-          :srcset="`${heroImage768} 768w, ${heroImage1536} 1536w`"
-          sizes="(min-width: 1024px) 560px, calc(100vw - 32px)"
+        <video
+          ref="heroVideo"
+          :poster="heroImage1536"
           width="1536"
           height="864"
-          :alt="$t('hero.imageAlt')"
-          fetchpriority="high"
-          decoding="async"
-        />
+          :autoplay="!reducedMotion"
+          :controls="reducedMotion"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          :aria-label="$t('hero.videoLabel')"
+        >
+          <source :src="HERO_VIDEO_URL" type="video/mp4" />
+        </video>
       </figure>
     </div>
   </section>
 </template>
 
 <script setup>
-import heroImage768 from '../../assets/images/landing-hero-768.webp'
+import { onMounted, ref } from 'vue'
 import heroImage1536 from '../../assets/images/landing-hero-1536.webp'
+
+/** Liegt auf dem Webserver unter /var/www/kodinitools.com/videos/ (nicht im Repo, nicht im Build). */
+const HERO_VIDEO_URL = 'https://kodinitools.com/videos/wav-zu-mp3-verwandlung-kurz-ohne-ton.mp4'
+
+// Bei „Bewegung reduzieren“ startet das Video nicht von selbst; Steuerelemente erlauben den Start per Klick
+const reducedMotion =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false
+
+const heroVideo = ref(null)
+
+onMounted(() => {
+  const video = heroVideo.value
+  if (!video) return
+  // Vue setzt `muted` nur als Property; Autoplay-Regeln der Browser verlangen es vor play()
+  video.muted = true
+  if (!reducedMotion) {
+    const playing = video.play()
+    // Abgelehnt (z. B. Energiesparmodus) oder Video nicht erreichbar: das Vorschaubild bleibt stehen
+    if (playing && typeof playing.catch === 'function') playing.catch(() => {})
+  }
+})
 
 // Fakten-Badges als reiner Text, ohne Icons
 const trustBadges = ['hero.trustBadge1', 'hero.trustBadge2', 'hero.trustBadge3', 'hero.trustBadge4']

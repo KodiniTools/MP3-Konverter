@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { mount } from '@vue/test-utils'
@@ -66,5 +66,35 @@ describe('Landingpage-Texte', () => {
       'https://kodinitools.com/playlist_generator/'
     ])
     expect(wrapper.text()).not.toContain('Bild')
+  })
+})
+
+describe('Hero-Video', () => {
+  async function mountHero(reduce) {
+    window.matchMedia = (query) => ({ matches: reduce && query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} })
+    const play = vi.fn(() => Promise.resolve())
+    Object.defineProperty(HTMLMediaElement.prototype, 'play', { configurable: true, value: play })
+    vi.resetModules()
+    const { default: HeroSection } = await import('../src/components/layout/HeroSection.vue')
+    const wrapper = mount(HeroSection, { global: { plugins: [i18n], stubs: { RouterLink: true } } })
+    return { video: wrapper.find('video'), play }
+  }
+
+  it('spielt stumm in Schleife mit Vorschaubild', async () => {
+    const { video, play } = await mountHero(false)
+    expect(video.find('source').attributes('src')).toBe('https://kodinitools.com/videos/wav-zu-mp3-verwandlung-kurz-ohne-ton.mp4')
+    expect(video.attributes('poster')).toBeTruthy()
+    expect(video.element.muted).toBe(true)
+    expect(video.attributes()).toHaveProperty('loop')
+    expect(video.attributes()).toHaveProperty('playsinline')
+    expect(video.attributes('aria-label')).toBe(de.hero.videoLabel)
+    expect(play).toHaveBeenCalled()
+  })
+
+  it('startet bei „Bewegung reduzieren“ nicht von selbst und zeigt Steuerelemente', async () => {
+    const { video, play } = await mountHero(true)
+    expect(play).not.toHaveBeenCalled()
+    expect(video.attributes()).toHaveProperty('controls')
+    expect(video.attributes()).not.toHaveProperty('autoplay')
   })
 })
