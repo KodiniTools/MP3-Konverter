@@ -2244,7 +2244,7 @@ body.player-active {
   margin: 0;
 }
 
-.hero-media img {
+.hero-media video {
   display: block;
   width: 100%;
   height: auto;
@@ -2523,11 +2523,12 @@ body .landing-page .hero-media {
   box-shadow: var(--ds-shadow-overlay);
 }
 
-body .landing-page .hero-media img {
+body .landing-page .hero-media video {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 /* --- Sektionen: abwechselnd Panel- und Seitenfläche ------------------------ */

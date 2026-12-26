@@ -51,7 +51,8 @@ describe('Seiteninhalt', () => {
     const hero = read('components/layout/HeroSection.vue')
     expect(hero).toContain("assets/images/landing-hero-1536.webp")
     expect(hero).toContain(":to=\"{ name: 'app' }\"")
-    expect(hero).toContain(":alt=\"$t('hero.imageAlt')\"")
+    expect(hero).toContain("videos/wav-zu-mp3-verwandlung-kurz-ohne-ton.mp4")
+    expect(hero).toContain(":aria-label=\"$t('hero.videoLabel')\"")
   })
 
   it('App.vue rendert Skip-Link, Unternavigation und RouterView', () => {
@@ -64,7 +65,7 @@ describe('Seiteninhalt', () => {
     const de = JSON.parse(read('locales/de.json'))
     const en = JSON.parse(read('locales/en.json'))
     for (const messages of [de, en]) {
-      expect(messages.hero.imageAlt).toBeTruthy()
+      expect(messages.hero.videoLabel).toBeTruthy()
       expect(messages.hero.lead).toBeTruthy()
       expect(Object.keys(messages.howItWorks).sort()).toEqual(['configure', 'download', 'eyebrow', 'select', 'subtitle', 'title'])
       expect(Object.keys(messages.cta).sort()).toEqual(['button', 'text', 'title'])
